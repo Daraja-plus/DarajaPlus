@@ -35,9 +35,11 @@
   function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
   /* Chiffres de l’accueil : ils s’affichent d’abord à leur valeur finale ; le compteur ne s’anime que si
      l’appareil l’accepte, et il s’arrête dès que l’utilisateur quitte la page. */
+  function reducedMotion() {
+    try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
   function countUp(root) {
-    var reduce = false;
-    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+    var reduce = reducedMotion();
     var nodes = root.querySelectorAll('[data-count]');
     if (reduce || !nodes.length || !window.requestAnimationFrame) return;
     function paint(p) {
@@ -98,19 +100,33 @@
     ['Décision et suivi', 'Le partenaire décide. Votre Hôte coordonne le suivi jusqu’à la conclusion.']
   ];
 
-  /* Le pont lumineux de l’accueil : entrepreneurs à gauche, partenaires à droite. */
+  /* Le pont de l’accueil : le logo DarajaPlus au centre de l’arc. Une pièce d’or part des partenaires (à droite),
+     glisse jusqu’aux entrepreneurs (à gauche) et fait grandir leur entreprise en arrivant. */
+  var COIN_PATH = 'M284 126 C238 20 112 20 66 126';
   var BRIDGE_SVG =
-    '<svg viewBox="0 0 350 190" role="img" aria-label="Un pont lumineux relie les entrepreneurs, à gauche, aux partenaires financiers, à droite">' +
+    '<svg viewBox="0 0 350 190" role="img" aria-label="Le pont DarajaPlus, avec son logo au centre : une pièce d’or part des partenaires financiers, à droite, vers les entrepreneurs, à gauche, et fait grandir leur entreprise">' +
     '<defs><linearGradient id="dpArc" gradientUnits="userSpaceOnUse" x1="66" y1="0" x2="284" y2="0"><stop offset="0" stop-color="#18A66A"/><stop offset="1" stop-color="#F4C542"/></linearGradient>' +
-    '<filter id="dpGlow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
+    '<filter id="dpGlow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>' +
+    '<radialGradient id="dpCoinFill" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFF1B8"/><stop offset=".55" stop-color="#F4C542"/><stop offset="1" stop-color="#C99A1E"/></radialGradient>' +
+    '<g id="dpCoin"><circle r="15" fill="#F4C542" opacity=".22"/><circle r="10" fill="url(#dpCoinFill)" stroke="#B8861A" stroke-width="1.4"/>' +
+    '<circle r="6.8" fill="none" stroke="#B8861A" stroke-width=".8" opacity=".6"/>' +
+    '<text y="3.9" text-anchor="middle" font-size="10.5" font-weight="800" fill="#6B4C08" font-family="Figtree, system-ui, sans-serif">$</text></g></defs>' +
     '<line x1="66" y1="126" x2="284" y2="126" stroke="#2F5A4B" stroke-width="2"/>' +
-    '<g stroke="#2F5A4B" stroke-width="1.5"><line x1="92" y1="86" x2="92" y2="126"/><line x1="125" y1="59" x2="125" y2="126"/><line x1="175" y1="47" x2="175" y2="126"/><line x1="225" y1="59" x2="225" y2="126"/><line x1="258" y1="86" x2="258" y2="126"/></g>' +
+    '<g stroke="#2F5A4B" stroke-width="1.5"><line x1="92" y1="86" x2="92" y2="126"/><line x1="125" y1="59" x2="125" y2="126"/><line x1="175" y1="70" x2="175" y2="126"/><line x1="225" y1="59" x2="225" y2="126"/><line x1="258" y1="86" x2="258" y2="126"/></g>' +
     '<path d="M66 126 C112 20 238 20 284 126" fill="none" stroke="url(#dpArc)" stroke-width="8" opacity=".6" filter="url(#dpGlow)"/>' +
     '<path d="M66 126 C112 20 238 20 284 126" fill="none" stroke="url(#dpArc)" stroke-width="3" stroke-linecap="round"/>' +
-    '<g class="dp-move"><animateMotion dur="5s" repeatCount="indefinite" path="M66 126 C112 20 238 20 284 126"/><circle r="11" fill="#F4C542" opacity=".25"/><circle r="5" fill="#F4C542"/></g>' +
-    '<circle class="dp-still" cx="175" cy="47" r="5" fill="#F4C542"/>' +
-    '<circle cx="44" cy="126" r="24" fill="#17332A" stroke="#18A66A" stroke-width="2"/>' +
-    '<g fill="none" stroke="#34C985" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M44 138V122"/><path d="M44 128c-7 0-10-5-10-10 6 0 10 3 10 10"/><path d="M44 124c5 0 8-3 8-7-5 0-8 2-8 7"/></g>' +
+    /* La pièce en mouvement (elle passe derrière le logo) ; sans animation, une pièce fixe près des entrepreneurs. */
+    '<g class="dp-move" opacity="0"><animateMotion dur="5s" repeatCount="indefinite" path="' + COIN_PATH + '" calcMode="linear" keyPoints="0;1;1" keyTimes="0;.86;1"/>' +
+    '<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.05;.82;.88;1" dur="5s" repeatCount="indefinite"/><use href="#dpCoin"/></g>' +
+    '<use class="dp-still" href="#dpCoin" x="91.6" y="85.5"/>' +
+    '<image href="assets/logo-daraja.png" x="152" y="24" width="46" height="46"/>' +
+    /* Les entrepreneurs : à l’arrivée de la pièce, l’entreprise grandit et un anneau doré s’élargit. */
+    '<g transform="translate(44 126)"><circle r="24" fill="none" stroke="#F4C542" stroke-width="2" opacity="0">' +
+    '<animate attributeName="r" values="24;24;40;40" keyTimes="0;.86;.97;1" dur="5s" repeatCount="indefinite"/>' +
+    '<animate attributeName="opacity" values="0;0;.7;0;0" keyTimes="0;.86;.89;.97;1" dur="5s" repeatCount="indefinite"/></circle>' +
+    '<g><animateTransform attributeName="transform" type="scale" values="1;1;1.24;1;1" keyTimes="0;.86;.92;.99;1" dur="5s" repeatCount="indefinite"/>' +
+    '<circle r="24" fill="#17332A" stroke="#18A66A" stroke-width="2"/>' +
+    '<g fill="none" stroke="#34C985" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 12V-4"/><path d="M0 2c-7 0-10-5-10-10 6 0 10 3 10 10"/><path d="M0 -2c5 0 8-3 8-7-5 0-8 2-8 7"/></g></g></g>' +
     '<circle cx="306" cy="126" r="24" fill="#17332A" stroke="#F4C542" stroke-width="2"/>' +
     '<g fill="none" stroke="#F4C542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M294 122l12-8 12 8z"/><path d="M298 125v9M306 125v9M314 125v9"/><path d="M294 137h24"/></g>' +
     '<text x="44" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#F5F7F5" font-family="Figtree, system-ui, sans-serif">Entrepreneurs</text>' +
@@ -253,6 +269,9 @@
             el.querySelectorAll('.home-panel').forEach(function (p) { p.hidden = p.id !== 'home-panel-' + id; });
           });
         });
+        /* Sans animation : le pont reste à l’image de départ (pièce fixe, entreprise à sa taille normale). */
+        var bridge = el.querySelector('.home-bridge svg');
+        if (bridge && reducedMotion() && bridge.pauseAnimations) { try { bridge.setCurrentTime(0); bridge.pauseAnimations(); } catch (e) { /* sans effet */ } }
         countUp(el);
       }
     },
@@ -354,24 +373,21 @@
     {
       path: '/tarifs', public: true, title: 'Tarifs & visibilité',
       render: function (el) {
-        var rates = [['Ba — Alpha', '100 FC', '0,0435 USD'], ['Bb — Bêta', '150 FC', '0,0652 USD'],
-          ['Bg — Gamma', '200 FC', '0,0870 USD'], ['Agent', '300 FC', '0,1304 USD']];
         el.innerHTML = head('Tarifs et règles de commission', 'Les montants ci-dessous sont indicatifs et ne sont pas encore facturés en ligne.', 'Tarifs & visibilité') +
-          box('Visibilité journalière',
-            '<div class="table-wrap"><table class="price-table"><thead><tr><th>Catégorie</th><th>Tarif journalier</th><th>Équivalent indicatif</th></tr></thead><tbody>' +
-            rates.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') +
+          box('Visibilité mensuelle',
+            '<div class="table-wrap"><table class="price-table"><thead><tr><th>Qui</th><th>Tarif mensuel</th><th>Équivalent indicatif</th></tr></thead><tbody>' +
+            '<tr><td>Tous les utilisateurs</td><td>3 000 FC</td><td>1,30 USD</td></tr>' +
             '</tbody></table></div>' +
-            '<p class="small muted">Référence de calcul : 1 USD = 2 300 FC, à titre indicatif. La date et la source du taux seront précisées.</p>') +
+            '<p class="small muted">Tarif de la première année, par mois. Référence de calcul : 1 USD = 2 300 FC, à titre indicatif. La date et la source du taux seront précisées.</p>') +
           box('Publications des Agents', '<p>Chaque Agent dispose de <strong>5 publications gratuites par mois</strong>. Le prix au-delà de ce quota est <strong>à définir</strong>.</p>') +
           box('Commission sur un financement obtenu',
             '<div class="table-wrap"><table class="price-table"><thead><tr><th>Part</th><th>Taux</th><th>Exemple pour 5 000 USD</th></tr></thead><tbody>' +
             '<tr><td>DarajaPlus</td><td>7 %</td><td>350 USD</td></tr>' +
             '<tr><td>Hôte responsable</td><td>3 % (inclus dans les 10 %)</td><td>150 USD</td></tr>' +
-            '<tr><td>Agent</td><td>0 %</td><td>0 USD</td></tr>' +
+            '<tr><td>Agent</td><td>Part à préciser, prise sur celle de DarajaPlus</td><td>à préciser</td></tr>' +
             '<tr><th>Total</th><th>10 %</th><th>500 USD</th></tr></tbody></table></div>' +
             legal('Cette commission s’applique uniquement après validation des règles de paiement : qui paie, à quel moment et sur quelle base. Elle n’est pas active actuellement.')) +
           box('Points en attente', '<ul class="small"><li>Les paiements en ligne ne sont pas encore activés.</li>' +
-            '<li>Le forfait de 3 000 FC par mois est à clarifier avant toute publication.</li>' +
             '<li>Les tarifs de publicité et de popularité sont à définir.</li></ul>');
       }
     },
@@ -387,7 +403,7 @@
           ['Puis-je écrire à un autre membre ?', 'Non. Les messages privés sont réservés à l’Administrateur général. Il n’existe pas de messagerie directe entre membres.'],
           ['Qu’est-ce qu’un Carrefour ?', 'Un groupe de cotisations mutuelles versées à tour de rôle, inspiré de la tontine. Il est distinct du financement.'],
           ['DarajaPlus garde-t-il l’argent des Carrefours ?', 'Non, par défaut. Cette fonction ne sera activée qu’après validation du cadre juridique et du prestataire.'],
-          ['Combien coûte la commission ?', '10 % du montant concerné en cas de financement obtenu : 7 % pour DarajaPlus, 3 % pour l’Hôte, 0 % pour l’Agent. Son application attend la validation des règles de paiement.'],
+          ['Combien coûte la commission ?', '10 % du montant concerné en cas de financement obtenu : 7 % pour DarajaPlus, 3 % pour l’Hôte. L’Agent aura une part sur les personnes qu’il parraine, prise sur celle de DarajaPlus ; son taux reste à préciser. Son application attend la validation des règles de paiement.'],
           ['Mes données sont-elles protégées ?', 'Nous ne collectons que ce qui est nécessaire. Vous pouvez demander la correction de vos données. Les durées de conservation restent à valider juridiquement.'],
           ['Quel est le rôle de l’Administrateur général ?', 'Il valide les comptes et les demandes de mise en relation, décide des annonces et supervise la plateforme. Ses décisions sensibles sont journalisées.'],
           ['Je ne trouve pas ma réponse.', 'Écrivez-nous depuis la page Contact.']
