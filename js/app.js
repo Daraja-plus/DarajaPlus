@@ -373,6 +373,20 @@
   ]);
 
   /* ---------- Shells et navigation ---------- */
+  /* Icônes de la barre du bas : dessins en ligne (pas d'image à charger, couleur du texte reprise automatiquement). */
+  var ICONS = {
+    home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/>',
+    users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M18 14.8c1.9.6 3 2.2 3 5.2"/>',
+    folder: '<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.5h8.5A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>',
+    bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+    user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c0-3.8 3.4-6.2 7.5-6.2s7.5 2.4 7.5 6.2"/>',
+    menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>'
+  };
+  function icon(name) {
+    return '<svg class="svg-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>';
+  }
+
   function publicTopbar() {
     return '<div class="topbar-inner"><a class="brand" href="#/" aria-label="DarajaPlus, accueil">' +
       '<img src="assets/logo-daraja.png" alt="" class="logo" width="40" height="40"><span>DarajaPlus</span></a>' +
@@ -380,7 +394,7 @@
       publicNav.map(function (n) { return '<a href="' + n[1] + '">' + esc(n[0]) + '</a>'; }).join('') + '</nav>' +
       '<div class="topbar-actions">' +
       (DP.api.uid ? '<a class="btn btn-primary btn-sm" href="' + esc(DP.app.homeFor(DP.app.profile && DP.app.profile.role)) + '">Mon espace</a>' :
-        '<a class="btn btn-outline btn-sm" href="#/connexion">Connexion</a> <a class="btn btn-primary btn-sm" href="#/inscription">Inscription</a>') +
+        '<a class="btn btn-outline btn-sm" href="#/connexion">Connexion</a> <a class="btn btn-primary btn-sm btn-signup" href="#/inscription">Inscription</a>') +
       '</div></div>';
   }
 
@@ -390,7 +404,7 @@
       '<div class="topbar-actions">' +
       '<span class="who"><strong>' + esc(DP.app.displayName(profile)) + '</strong><span class="muted small">' +
       esc(DP.labels.role[profile.role]) + (profile.category ? ' · ' + esc(DP.labels.category[profile.category]) : '') + '</span></span>' +
-      '<a class="icon-btn" href="#/notifications" aria-label="Notifications (' + unread + ' non lues)">🔔' +
+      '<a class="icon-btn" href="#/notifications" aria-label="Notifications (' + unread + ' non lues)">' + icon('bell') +
       (unread ? '<span class="count">' + (unread > 99 ? '99+' : unread) + '</span>' : '') + '</a>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-logout>Déconnexion</button>' +
       '</div></div>';
@@ -413,24 +427,24 @@
 
   /* Barre du bas (téléphone) : accueil, liste principale du rôle, notifications, compte, puis Menu complet. */
   var tabs = {
-    admin: [['Accueil', '#/admin', '🏠'], ['Comptes', '#/admin/comptes', '👥']],
-    host: [['Zone', '#/hote', '🏠'], ['Agents', '#/hote/agents', '👥']],
-    agent: [['Accueil', '#/agent', '🏠'], ['Bénéficiaires', '#/agent/beneficiaires', '👥']],
-    beneficiary: [['Accueil', '#/espace', '🏠'], ['Dossiers', '#/espace/dossiers', '📂']],
-    partner: [['Accueil', '#/partenaire', '🏠'], ['Dossiers', '#/partenaire/dossiers', '📂']]
+    admin: [['Accueil', '#/admin', 'home'], ['Comptes', '#/admin/comptes', 'users']],
+    host: [['Zone', '#/hote', 'home'], ['Agents', '#/hote/agents', 'users']],
+    agent: [['Accueil', '#/agent', 'home'], ['Bénéficiaires', '#/agent/beneficiaires', 'users']],
+    beneficiary: [['Accueil', '#/espace', 'home'], ['Dossiers', '#/espace/dossiers', 'folder']],
+    partner: [['Accueil', '#/partenaire', 'home'], ['Dossiers', '#/partenaire/dossiers', 'folder']]
   };
 
   function tabbarHtml(profile, unread) {
     var cur = location.hash.split('?')[0];
-    var list = (tabs[profile.role] || tabs.beneficiary).concat([['Notifications', '#/notifications', '🔔'], ['Mon compte', '#/mon-compte', '👤']]);
+    var list = (tabs[profile.role] || tabs.beneficiary).concat([['Notifications', '#/notifications', 'bell'], ['Mon compte', '#/mon-compte', 'user']]);
     var links = list.map(function (t) {
       var active = cur === t[1] || (t[1].split('/').length > 2 && cur.indexOf(t[1] + '/') === 0);
       var count = t[1] === '#/notifications' && unread ? '<span class="count">' + (unread > 99 ? '99+' : unread) + '</span>' : '';
-      return '<a href="' + t[1] + '"' + (active ? ' aria-current="page"' : '') + '><span class="ico" aria-hidden="true">' + t[2] +
+      return '<a href="' + t[1] + '"' + (active ? ' aria-current="page"' : '') + '><span class="ico" aria-hidden="true">' + icon(t[2]) +
         '</span><span class="lbl">' + esc(t[0]) + '</span>' + count + '</a>';
     }).join('');
     return '<nav class="tabbar" aria-label="Navigation rapide">' + links +
-      '<button type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu-sheet"><span class="ico" aria-hidden="true">☰</span>' +
+      '<button type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu-sheet"><span class="ico" aria-hidden="true">' + icon('menu') + '</span>' +
       '<span class="lbl">Menu</span></button></nav>';
   }
 
@@ -452,12 +466,13 @@
   }
 
   function footerHtml() {
-    return '<footer class="site-footer"><div class="footer-inner"><div><strong>DarajaPlus</strong> — DarajaPlus facilite la mise en relation. ' +
-      'Il ne garantit aucun financement : le partenaire reste seul décideur.</div>' +
+    return '<footer class="site-footer"><div class="footer-inner">' +
+      '<div class="footer-brand"><img src="assets/logo-daraja.png" alt="" class="logo" width="38" height="38"><span>DarajaPlus</span></div>' +
+      '<p class="footer-text">DarajaPlus facilite la mise en relation. Il ne garantit aucun financement : le partenaire reste seul décideur.</p>' +
       '<nav aria-label="Pied de page"><a href="#/mentions">Mentions légales</a> <a href="#/mentions">Confidentialité</a> ' +
       '<a href="#/a-propos">À propos</a> <a href="#/contact">Contact</a></nav>' +
       '<div class="btn-row"><button type="button" class="btn btn-outline btn-sm" data-install>Installer DarajaPlus sur mon téléphone</button></div>' +
-      '<div class="small muted">Inscription gratuite pour les bénéficiaires et les partenaires.</div></div></footer>';
+      '<div class="small muted">Inscription gratuite pour les bénéficiaires et les partenaires. République démocratique du Congo.</div></div></footer>';
   }
 
   async function navigate() {

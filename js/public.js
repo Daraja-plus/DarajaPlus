@@ -19,7 +19,42 @@
   function ctaInscription(title, text) {
     return '<div class="cta-band"><div><strong>' + esc(title) + '</strong><p>' + esc(text) + '</p></div>' +
       '<div class="btn-row"><a class="btn btn-accent" href="#/inscription">S’inscrire gratuitement</a>' +
-      '<a class="btn" style="background:#fff;color:var(--green-dark)" href="#/connexion">Connexion</a></div></div>';
+      '<a class="btn btn-outline" href="#/connexion">Connexion</a></div></div>';
+  }
+  /* Petite coche des listes de l’accueil (la couleur est donnée par l’appelant). */
+  function checkIcon(color) {
+    return '<svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10.5l4 4 8-9" stroke="' + color +
+      '" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function checkList(items, color) {
+    return '<ul class="home-checks">' + items.map(function (t) {
+      return '<li>' + checkIcon(color) + '<span>' + esc(t) + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  /* 5000 → « 5 000 » (espace insécable, pour que le nombre ne se coupe jamais en deux lignes). */
+  function fmtNum(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  /* Chiffres de l’accueil : ils s’affichent d’abord à leur valeur finale ; le compteur ne s’anime que si
+     l’appareil l’accepte, et il s’arrête dès que l’utilisateur quitte la page. */
+  function countUp(root) {
+    var reduce = false;
+    try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduce = false; }
+    var nodes = root.querySelectorAll('[data-count]');
+    if (reduce || !nodes.length || !window.requestAnimationFrame) return;
+    function paint(p) {
+      nodes.forEach(function (n) {
+        n.textContent = fmtNum(Math.round(Number(n.getAttribute('data-count')) * p)) + (n.getAttribute('data-suffix') || '');
+      });
+    }
+    var start = performance.now() + 500;
+    var dur = 1400;
+    paint(0);
+    function tick(now) {
+      if (!root.isConnected) return;
+      var t = Math.min(1, Math.max(0, (now - start) / dur));
+      paint(1 - Math.pow(1 - t, 3));
+      if (t < 1) window.requestAnimationFrame(tick);
+    }
+    window.requestAnimationFrame(tick);
   }
   function steps(list) {
     return '<ol class="steps">' + list.map(function (s) {
@@ -29,15 +64,101 @@
 
   /* ---------- Contenus partagés ---------- */
   var RUBRICS = [
-    ['🧭', 'Fonctionnement', '#/fonctionnement', 'Comment se déroule une mise en relation, étape par étape.'],
-    ['👥', 'Bénéficiaires', '#/beneficiaires', 'MPME et porteurs de projets : catégories Ba, Bb et Bg.'],
-    ['🤝', 'Partenaires', '#/partenaires', 'Institutions financières, investisseurs et incubateurs.'],
-    ['🔄', 'Carrefours', '#/carrefours', 'Cotisations mutuelles versées à tour de rôle.'],
-    ['🏷️', 'Tarifs & visibilité', '#/tarifs', 'Tarifs indicatifs et règles de commission.'],
-    ['❓', 'FAQ', '#/faq', 'Les questions les plus fréquentes.'],
-    ['✉️', 'Contact', '#/contact', 'Écrire à l’administration de DarajaPlus.'],
-    ['🏛️', 'À propos', '#/a-propos', 'Mission, principes et réseau de terrain.']
+    ['Fonctionnement', '#/fonctionnement', 'Comment se déroule une mise en relation, étape par étape.'],
+    ['Bénéficiaires', '#/beneficiaires', 'MPME et porteurs de projets : catégories Ba, Bb et Bg.'],
+    ['Partenaires', '#/partenaires', 'Institutions financières, investisseurs et incubateurs.'],
+    ['Carrefours', '#/carrefours', 'Cotisations mutuelles versées à tour de rôle.'],
+    ['Tarifs & visibilité', '#/tarifs', 'Tarifs indicatifs et règles de commission.'],
+    ['FAQ', '#/faq', 'Les questions les plus fréquentes.'],
+    ['Contact', '#/contact', 'Écrire à l’administration de DarajaPlus.'],
+    ['À propos', '#/a-propos', 'Mission, principes et réseau de terrain.']
   ];
+
+  /* Accueil : trois chiffres (valeur, suffixe, légende) et quatre panneaux de rubriques. */
+  var HOME_STATS = [
+    [5000, '', 'établissements prévus dans la première Cité d’entreprise'],
+    [26, '', 'provinces de RDC à couvrir avec 5 Hôtes'],
+    [50, ' $', 'montant indicatif de départ en catégorie Alpha']
+  ];
+  var HOME_TABS = [['entre', 'Entrepreneurs'], ['part', 'Partenaires'], ['fonc', 'Fonctionnement'], ['mut', 'Financement mutuel']];
+  var HOME_CATS = [
+    ['Ba', 'Alpha', 'Microentreprises et petites initiatives', '50 à 500 $'],
+    ['Bb', 'Bêta', 'Petites entreprises en développement', '500 à 2 500 $'],
+    ['Bg', 'Gamma', 'Entreprises structurées', '2 500 à 5 000 $']
+  ];
+  var HOME_PARTNERS = [
+    ['Institutions financières', 'Banques, institutions de microfinance et autres organismes de financement.'],
+    ['Investisseurs privés', 'Particuliers disposant d’une capacité de financement, à partir de 50 $.'],
+    ['Incubateurs', 'Structures d’accompagnement qui repèrent les entrepreneurs à soutenir.']
+  ];
+  var HOME_STEPS = [
+    ['Inscription gratuite', 'Votre profil est créé, puis validé par l’administrateur.'],
+    ['Dossier structuré', 'Votre activité, votre besoin et vos documents sont organisés pour être lus par un partenaire.'],
+    ['Mise en relation', 'L’administrateur choisit le partenaire adapté et transmet le dossier avec vos autorisations.'],
+    ['Décision et suivi', 'Le partenaire décide. Votre Hôte coordonne le suivi jusqu’à la conclusion.']
+  ];
+
+  /* Le pont lumineux de l’accueil : entrepreneurs à gauche, partenaires à droite. */
+  var BRIDGE_SVG =
+    '<svg viewBox="0 0 350 190" role="img" aria-label="Un pont lumineux relie les entrepreneurs, à gauche, aux partenaires financiers, à droite">' +
+    '<defs><linearGradient id="dpArc" gradientUnits="userSpaceOnUse" x1="66" y1="0" x2="284" y2="0"><stop offset="0" stop-color="#18A66A"/><stop offset="1" stop-color="#F4C542"/></linearGradient>' +
+    '<filter id="dpGlow" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="5"/></filter></defs>' +
+    '<line x1="66" y1="126" x2="284" y2="126" stroke="#2F5A4B" stroke-width="2"/>' +
+    '<g stroke="#2F5A4B" stroke-width="1.5"><line x1="92" y1="86" x2="92" y2="126"/><line x1="125" y1="59" x2="125" y2="126"/><line x1="175" y1="47" x2="175" y2="126"/><line x1="225" y1="59" x2="225" y2="126"/><line x1="258" y1="86" x2="258" y2="126"/></g>' +
+    '<path d="M66 126 C112 20 238 20 284 126" fill="none" stroke="url(#dpArc)" stroke-width="8" opacity=".6" filter="url(#dpGlow)"/>' +
+    '<path d="M66 126 C112 20 238 20 284 126" fill="none" stroke="url(#dpArc)" stroke-width="3" stroke-linecap="round"/>' +
+    '<g class="dp-move"><animateMotion dur="5s" repeatCount="indefinite" path="M66 126 C112 20 238 20 284 126"/><circle r="11" fill="#F4C542" opacity=".25"/><circle r="5" fill="#F4C542"/></g>' +
+    '<circle class="dp-still" cx="175" cy="47" r="5" fill="#F4C542"/>' +
+    '<circle cx="44" cy="126" r="24" fill="#17332A" stroke="#18A66A" stroke-width="2"/>' +
+    '<g fill="none" stroke="#34C985" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M44 138V122"/><path d="M44 128c-7 0-10-5-10-10 6 0 10 3 10 10"/><path d="M44 124c5 0 8-3 8-7-5 0-8 2-8 7"/></g>' +
+    '<circle cx="306" cy="126" r="24" fill="#17332A" stroke="#F4C542" stroke-width="2"/>' +
+    '<g fill="none" stroke="#F4C542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M294 122l12-8 12 8z"/><path d="M298 125v9M306 125v9M314 125v9"/><path d="M294 137h24"/></g>' +
+    '<text x="44" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#F5F7F5" font-family="Figtree, system-ui, sans-serif">Entrepreneurs</text>' +
+    '<text x="44" y="184" text-anchor="middle" font-size="12" fill="#B7C6BF" font-family="Figtree, system-ui, sans-serif">et MPME</text>' +
+    '<text x="306" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#F5F7F5" font-family="Figtree, system-ui, sans-serif">Partenaires</text>' +
+    '<text x="306" y="184" text-anchor="middle" font-size="12" fill="#B7C6BF" font-family="Figtree, system-ui, sans-serif">financiers</text></svg>';
+
+  /* Le Carrefour : cinq participants autour d’une caisse commune ; l’un d’eux la reçoit à son tour. */
+  var RING_SVG =
+    '<svg class="home-ring" viewBox="0 0 350 190" role="img" aria-label="Cinq participants versent dans une caisse commune au centre ; l’un d’eux la reçoit à son tour">' +
+    '<g stroke="#2F5A4B" stroke-width="1.5"><line x1="175" y1="27" x2="175" y2="95"/><line x1="240" y1="74" x2="175" y2="95"/><line x1="215" y1="150" x2="175" y2="95"/><line x1="135" y1="150" x2="175" y2="95"/><line x1="110" y1="74" x2="175" y2="95"/></g>' +
+    '<circle cx="175" cy="95" r="26" fill="#10231D" stroke="#18A66A" stroke-width="2"/>' +
+    '<path d="M175 84v22M164 95h22" stroke="#F4C542" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+    '<circle cx="175" cy="27" r="13" fill="#F4C542"/>' +
+    '<circle cx="240" cy="74" r="13" fill="#10231D" stroke="#34C985" stroke-width="2"/><circle cx="215" cy="150" r="13" fill="#10231D" stroke="#34C985" stroke-width="2"/>' +
+    '<circle cx="135" cy="150" r="13" fill="#10231D" stroke="#34C985" stroke-width="2"/><circle cx="110" cy="74" r="13" fill="#10231D" stroke="#34C985" stroke-width="2"/></svg>';
+
+  function homePanels() {
+    var entre = '<div class="home-panel" id="home-panel-entre">' +
+      '<h2>Présentez votre activité, faites connaître votre besoin.</h2>' +
+      '<p>Créez un profil, décrivez votre projet et votre besoin de financement. Votre dossier est structuré, puis l’administrateur le transmet à des partenaires adaptés.</p>' +
+      '<div class="home-cats">' + HOME_CATS.map(function (c) {
+        return '<div class="home-cat"><div class="home-cat-b">' + esc(c[0]) + '</div><div class="home-cat-t"><strong>' + esc(c[1]) + '</strong><span>' + esc(c[2]) +
+          '</span></div><div class="home-cat-a">' + esc(c[3]) + '</div></div>';
+      }).join('') + '</div>' +
+      '<p class="home-note">Montants indicatifs par catégorie. Ce ne sont pas des promesses de financement.</p></div>';
+    var part = '<div class="home-panel" id="home-panel-part" hidden>' +
+      '<h2>Trouvez des projets qui correspondent à vos critères.</h2>' +
+      '<p>Présentez vos offres, vos secteurs et vos capacités. L’administrateur vous met en relation avec des dossiers préparés et qualifiés.</p>' +
+      '<div class="home-rows">' + HOME_PARTNERS.map(function (r) {
+        return '<div class="home-row"><strong>' + esc(r[0]) + '</strong><span>' + esc(r[1]) + '</span></div>';
+      }).join('') + '</div>' +
+      checkList(['Aucune coordonnée visible avant la conclusion', 'Vous gardez la décision de financer ou d’accompagner'], '#F4C542') + '</div>';
+    var fonc = '<div class="home-panel" id="home-panel-fonc" hidden>' +
+      '<h2>De l’inscription à la décision, quatre étapes.</h2>' +
+      '<ol class="home-timeline">' + HOME_STEPS.map(function (s, i) {
+        return '<li><div class="home-rail"><span class="home-step-n">' + (i + 1) + '</span>' +
+          (i < HOME_STEPS.length - 1 ? '<span class="home-step-line"></span>' : '') + '</div>' +
+          '<div class="home-step-body"><strong>' + esc(s[0]) + '</strong><span>' + esc(s[1]) + '</span></div></li>';
+      }).join('') + '</ol></div>';
+    var mut = '<div class="home-panel" id="home-panel-mut" hidden>' +
+      '<h2>Cotiser ensemble, recevoir à tour de rôle.</h2>' +
+      '<p>Le Carrefour s’inspire de la tontine : un groupe verse régulièrement dans une caisse commune, remise successivement à chaque participant.</p>' +
+      RING_SVG +
+      '<span class="home-pill">Règles en cours de définition</span>' +
+      '<p class="home-note">Cotisations, rotation, retards et sécurisation des fonds seront fixés avant l’ouverture des Carrefours.</p></div>';
+    return entre + part + fonc + mut;
+  }
 
   var PARTNER_CATS = [
     ['Institutions financières', 'Banques, institutions de microfinance et autres organismes de financement.'],
@@ -92,21 +213,47 @@
       path: '/', public: true, title: 'Accueil',
       render: function (el) {
         el.innerHTML =
-          '<section class="hero"><div>' +
-            '<span class="hero-badge">Inscription gratuite</span>' +
-            '<h1>Le pont entre vos projets et les partenaires qui peuvent les accompagner</h1>' +
-            '<p class="lead">DarajaPlus organise votre activité, prépare votre dossier et facilite la mise en relation avec des partenaires financiers ou d’accompagnement.</p>' +
-            legal('DarajaPlus ne garantit aucun financement : le partenaire reste seul décideur.') +
-            '<div class="btn-row"><a class="btn btn-primary" href="#/inscription">Créer mon compte</a>' +
-            '<a class="btn btn-outline" href="#/connexion">Se connecter</a></div>' +
-          '</div>' +
-          '<div class="hero-art"><img class="hero-poster" src="assets/affiche-daraja-plus.webp" alt="Affiche DarajaPlus : Vos idées méritent de devenir réalités. Entrepreneurs, porteurs de projets, investisseurs et partenaires, ensemble." width="900" height="1126" fetchpriority="high"></div></section>' +
-          '<h2>Découvrir DarajaPlus</h2>' +
-          '<div class="rubric-grid">' + RUBRICS.map(function (r) {
-            return '<a class="rubric" href="' + r[2] + '"><span class="rubric-icon" aria-hidden="true">' + r[0] + '</span>' +
-              '<strong>' + esc(r[1]) + '</strong><span>' + esc(r[3]) + '</span></a>';
+          '<section class="home-hero" aria-labelledby="home-title">' +
+            '<div class="home-copy"><h1 id="home-title">Le pont entre vos rêves et leur réalisation.</h1>' +
+              '<p class="home-lead">DarajaPlus relie les entrepreneurs et les MPME de RDC aux institutions financières, aux investisseurs et aux incubateurs.</p></div>' +
+            '<div class="home-bridge">' + BRIDGE_SVG + '</div>' +
+            '<div class="home-actions">' +
+              '<div class="home-cta"><a class="btn btn-primary" href="#/inscription">Créer mon profil</a>' +
+              '<a class="btn btn-outline" href="#/inscription?role=partner">Devenir partenaire</a></div>' +
+              checkList(['Inscription gratuite pour les entrepreneurs et les partenaires', 'Chaque profil est vérifié par l’administrateur'], '#34C985') +
+            '</div>' +
+          '</section>' +
+          '<ul class="home-stats" aria-label="DarajaPlus en chiffres">' + HOME_STATS.map(function (s) {
+            return '<li class="home-stat"><span class="sr-only">' + esc(fmtNum(s[0]) + s[1] + ' ' + s[2]) + '</span>' +
+              '<div class="home-stat-v" aria-hidden="true" data-count="' + s[0] + '" data-suffix="' + esc(s[1]) + '">' + esc(fmtNum(s[0]) + s[1]) + '</div>' +
+              '<div class="home-stat-l" aria-hidden="true">' + esc(s[2]) + '</div></li>';
+          }).join('') + '</ul>' +
+          '<div class="home-chips" id="rubriques" role="group" aria-label="Rubriques">' + HOME_TABS.map(function (t, i) {
+            return '<button type="button" class="home-chip" data-home-tab="' + t[0] + '" aria-pressed="' + (i === 0 ? 'true' : 'false') +
+              '" aria-controls="home-panel-' + t[0] + '">' + esc(t[1]) + '</button>';
           }).join('') + '</div>' +
-          ctaInscription('Prêt à commencer ?', 'Votre compte est examiné par l’administrateur avant toute activation.');
+          '<div class="home-panels">' + homePanels() + '</div>' +
+          '<h2 class="home-h2">Découvrir DarajaPlus</h2>' +
+          '<div class="rubric-grid">' + RUBRICS.map(function (r) {
+            return '<a class="rubric" href="' + r[1] + '"><strong>' + esc(r[0]) + '</strong><span>' + esc(r[2]) + '</span></a>';
+          }).join('') + '</div>' +
+          '<section class="home-close" aria-labelledby="home-close-title">' +
+            '<span class="hero-badge">Inscription gratuite</span>' +
+            '<h2 id="home-close-title">DarajaPlus ne promet pas de financer tous les projets.</h2>' +
+            '<p>Il organise les moyens pour que chaque projet rencontre les bonnes opportunités. Chaque profil est validé par l’administrateur avant d’être rendu public.</p>' +
+            '<div class="home-cta"><a class="btn btn-dark" href="#/inscription">Créer mon profil</a>' +
+            '<a class="btn btn-light" href="#/inscription?role=partner">Devenir partenaire</a></div>' +
+          '</section>';
+
+        /* Rubriques : un seul panneau visible à la fois. */
+        el.querySelectorAll('[data-home-tab]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            var id = b.getAttribute('data-home-tab');
+            el.querySelectorAll('[data-home-tab]').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+            el.querySelectorAll('.home-panel').forEach(function (p) { p.hidden = p.id !== 'home-panel-' + id; });
+          });
+        });
+        countUp(el);
       }
     },
     {
@@ -349,10 +496,12 @@
     },
     {
       path: '/inscription', public: true, title: 'Inscription',
-      render: function (el) {
-        var roleHtml = ROLE_CARDS.map(function (r, i) {
+      render: function (el, ctx) {
+        /* Venu du bouton « Devenir partenaire » de l’accueil : la case Partenaire est cochée d’avance. */
+        var wanted = ctx && ctx.query && ctx.query.get('role') === 'partner' ? 'partner' : ROLE_CARDS[0][0];
+        var roleHtml = ROLE_CARDS.map(function (r) {
           return '<label style="display:flex;gap:.6rem;align-items:flex-start;padding:.7rem;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px">' +
-            '<input type="radio" name="requested_role" value="' + r[0] + '"' + (i === 0 ? ' checked' : '') + ' style="margin-top:.3rem">' +
+            '<input type="radio" name="requested_role" value="' + r[0] + '"' + (r[0] === wanted ? ' checked' : '') + ' style="margin-top:.3rem">' +
             '<span><strong>' + esc(r[1]) + '</strong><br><span class="small muted">' + esc(r[2]) + '</span></span></label>';
         }).join('');
         el.innerHTML = head('Créer un compte', 'L’inscription est gratuite. Votre compte doit être validé avant tout accès.', 'Inscription') +

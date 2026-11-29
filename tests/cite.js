@@ -194,7 +194,9 @@ async function verifier(browser, cas) {
 
   const page = await context.newPage();
   page.on('pageerror', (e) => erreurs.push('exception : ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error' && m.text().indexOf('403') === -1 && m.text().indexOf('400') === -1) erreurs.push('console : ' + m.text()); });
+  /* Les polices du design viennent de Google Fonts : hors ligne ou réseau filtré, leur échec n'est pas une erreur de l'application. */
+  const policeDuDesign = (m) => /fonts\.(googleapis|gstatic)\.com/.test((m.location() || {}).url || '');
+  page.on('console', (m) => { if (m.type() === 'error' && !policeDuDesign(m) && m.text().indexOf('403') === -1 && m.text().indexOf('400') === -1) erreurs.push('console : ' + m.text()); });
 
   await page.goto(BASE + '#/', { waitUntil: 'load' });
   await page.waitForTimeout(300);

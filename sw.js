@@ -2,7 +2,9 @@
    Objectif : l'application s'ouvre même avec une connexion faible ou coupée.
    Les données (Supabase et autres services externes) ne sont jamais mises en cache : elles restent en ligne. */
 
-const CACHE = 'daraja-app-v38';
+const CACHE = 'daraja-app-v39';
+/* Polices du design (Google Fonts) : copie à part, pour que le texte garde sa forme hors ligne. */
+const FONTS = 'daraja-fonts-v1';
 const SHELL = [
   './',
   'index.html',
@@ -40,7 +42,7 @@ self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys()
       .then(function (keys) {
-        return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+        return Promise.all(keys.filter(function (k) { return k !== CACHE && k !== FONTS; }).map(function (k) { return caches.delete(k); }));
       })
       .then(function () { return self.clients.claim(); })
   );
@@ -72,10 +74,27 @@ function staleWhileRevalidate(req) {
   });
 }
 
+/* Polices : copie conservée, utilisée d'abord ; mise à jour en arrière-plan. Seules ces deux adresses sont concernées. */
+function fontsCache(req) {
+  return caches.open(FONTS).then(function (cache) {
+    return cache.match(req).then(function (hit) {
+      var network = fetch(req).then(function (res) {
+        if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+        return res;
+      }).catch(function () { return hit; });
+      return hit || network;
+    });
+  });
+}
+
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    event.respondWith(fontsCache(req));
+    return;
+  }
   /* Supabase et les autres services : pas de cache. */
   if (url.origin !== self.location.origin) return;
 

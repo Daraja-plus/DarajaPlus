@@ -360,7 +360,7 @@
   function entrepriseCard(e) {
     var logo = e.logo_url
       ? '<img src="' + esc(e.logo_url) + '" alt="Logo de ' + esc(e.name) + '" style="width:56px;height:56px;object-fit:cover;border-radius:8px;flex:none">'
-      : '<div style="width:56px;height:56px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;background:#e5f3ea;font-weight:700">' + esc((e.name || '?').charAt(0).toUpperCase()) + '</div>';
+      : '<div style="width:56px;height:56px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--green-soft);color:var(--green-text);font-weight:700">' + esc((e.name || '?').charAt(0).toUpperCase()) + '</div>';
     return '<article class="card"><div class="card-body" style="display:flex;gap:.75rem;align-items:flex-start">' + logo +
       '<div style="flex:1;min-width:0"><strong>' + esc(e.name) + '</strong> ' + ui.badge(e.verification_status) +
       '<div class="small muted">' + esc(e.sector || 'Secteur non précisé') + (e.address ? ' · ' + esc(short(e.address, 60)) : '') + '</div>' +
