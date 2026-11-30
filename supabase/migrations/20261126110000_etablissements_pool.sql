@@ -25,9 +25,10 @@
 --    Ce sont les autres segments (zone, quartier, rue, place, hôte, agent, catégorie, ordre)
 --    qui varient d'un emplacement à l'autre. Le code d'un emplacement ne change jamais.
 --  - Le suffixe « ordre » est numéroté dans toute la Cité, par catégorie (Bg1 à Bg500, etc.).
---    Point ouvert : ordre dans toute la Cité, ou dans chaque quartier ?
+--    Décidé le 27 nov. : numérotation dans toute la Cité.
 --
--- Migration NON appliquée. Test en transaction annulée seulement.
+-- Migration appliquée en production le 30 nov. 2026, après accord du promoteur.
+-- Vérification en production (lecture seule) : 5 000 libres, 0 occupé, 0 publié, 100 par quartier.
 
 -- -----------------------------------------------------------------------------
 -- 1. Table
