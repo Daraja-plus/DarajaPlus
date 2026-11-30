@@ -125,9 +125,9 @@
     '<animate attributeName="r" values="24;24;40;40" keyTimes="0;.86;.97;1" dur="5s" repeatCount="indefinite"/>' +
     '<animate attributeName="opacity" values="0;0;.7;0;0" keyTimes="0;.86;.89;.97;1" dur="5s" repeatCount="indefinite"/></circle>' +
     '<g><animateTransform attributeName="transform" type="scale" values="1;1;1.24;1;1" keyTimes="0;.86;.92;.99;1" dur="5s" repeatCount="indefinite"/>' +
-    '<circle r="24" fill="#17332A" stroke="#18A66A" stroke-width="2"/>' +
+    '<circle r="24" fill="#1A3B30" stroke="#18A66A" stroke-width="2"/>' +
     '<g fill="none" stroke="#34C985" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M0 12V-4"/><path d="M0 2c-7 0-10-5-10-10 6 0 10 3 10 10"/><path d="M0 -2c5 0 8-3 8-7-5 0-8 2-8 7"/></g></g></g>' +
-    '<circle cx="306" cy="126" r="24" fill="#17332A" stroke="#F4C542" stroke-width="2"/>' +
+    '<circle cx="306" cy="126" r="24" fill="#1A3B30" stroke="#F4C542" stroke-width="2"/>' +
     '<g fill="none" stroke="#F4C542" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M294 122l12-8 12 8z"/><path d="M298 125v9M306 125v9M314 125v9"/><path d="M294 137h24"/></g>' +
     '<text x="44" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#F5F7F5" font-family="Figtree, system-ui, sans-serif">Entrepreneurs</text>' +
     '<text x="44" y="184" text-anchor="middle" font-size="12" fill="#B7C6BF" font-family="Figtree, system-ui, sans-serif">et MPME</text>' +
