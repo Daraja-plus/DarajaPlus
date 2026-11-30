@@ -650,29 +650,32 @@
   async function renderAgentVisibility(el) {
     var me = DP.app.profile;
     var r = await Promise.all([
-      DP.api.get('settings', { select: 'value', key: 'eq.visibility_rate_fc_per_day' }),
+      DP.api.get('settings', { select: 'value', key: 'eq.visibility_rate_fc_per_month' }),
+      DP.api.get('settings', { select: 'value', key: 'eq.exchange_rate_fc_per_usd' }),
       DP.api.get('visibility_orders', { select: '*', owner_id: 'eq.' + DP.api.uid, order: 'created_at.desc', limit: 100 })
     ]);
-    var rate = ((r[0][0] || {}).value || {}).agent || 0;
-    var rows = r[1];
-    el.innerHTML = ui.header('Visibilité', 'Mettez votre espace Agent en avant. Tarif indicatif : ' + ui.money(rate, 'FC') + ' par jour (non définitif).') +
+    var rate = Number((r[0][0] || {}).value) || 0;
+    var fx = Number((r[1][0] || {}).value) || 0;
+    var rows = r[2];
+    var usd = ui.usdOf(rate, fx);
+    el.innerHTML = ui.header('Visibilité', 'Mettez votre espace Agent en avant. Tarif de la première année : ' + ui.money(rate, 'FC') + ' par mois' + (usd ? ' (environ ' + usd + ')' : '') + ', le même pour tous.') +
       '<div class="grid-2">' +
       ui.card('Commander une visibilité', '<form class="form" id="f-vis" data-reset="false">' +
-        ui.field({ name: 'days', label: 'Durée en jours', type: 'number', dataType: 'number', min: 1, max: 365, value: 30, required: true, hint: 'Entre 1 et 365 jours.' }) +
-        '<p class="small muted">Montant estimé : <strong id="vis-amount">' + ui.money(rate * 30, 'FC') + '</strong></p>' +
+        ui.field({ name: 'months', label: 'Durée en mois', type: 'number', dataType: 'number', min: 1, max: 12, value: 1, required: true, hint: 'Entre 1 et 12 mois (1 mois = 30 jours).' }) +
+        '<p class="small muted">Montant estimé : <strong id="vis-amount">' + ui.money(rate, 'FC') + '</strong></p>' +
         '<div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer la commande</button></div></form>') +
       ui.card('Mes commandes', ui.table([
-        { label: 'Période', render: function (o) { return ui.date(o.starts_on) + ' → ' + ui.date(o.ends_on) + '<div class="small muted">' + o.days + ' jour(s)</div>'; } },
+        { label: 'Période', render: function (o) { return ui.date(o.starts_on) + ' → ' + ui.date(o.ends_on) + '<div class="small muted">' + ui.duration(o.days) + '</div>'; } },
         { label: 'Montant', cls: 'num', render: function (o) { return ui.money(o.amount_fc, 'FC'); } },
         { label: 'Statut', render: function (o) { return ui.badge(o.status); } }
       ], rows, 'Aucune commande pour le moment.')) + '</div>';
     var form = el.querySelector('#f-vis');
-    form.elements.days.addEventListener('input', function () {
-      var n = Number(form.elements.days.value) || 0;
+    form.elements.months.addEventListener('input', function () {
+      var n = Number(form.elements.months.value) || 0;
       el.querySelector('#vis-amount').textContent = ui.money(rate * n, 'FC');
     });
     ui.bindForm(form, async function (d) {
-      var res = await DP.api.rpc('request_visibility', { p_days: d.days });
+      var res = await DP.api.rpc('request_visibility_months', { p_months: d.months });
       refresh();
       return 'Commande enregistrée : ' + ui.money(res.amount_fc, 'FC') + ' en attente de paiement (paiements non encore activés).';
     });

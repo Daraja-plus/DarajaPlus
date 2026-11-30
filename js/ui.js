@@ -31,6 +31,20 @@
 
   function errMsg(e) { return (e && e.message) ? e.message : String(e); }
 
+  /* 60 → « 2 mois » (1 mois = 30 jours). Les anciennes commandes comptées en jours restent lisibles : 45 → « 45 jours ». */
+  function duration(days) {
+    var n = Number(days) || 0;
+    if (n >= 30 && n % 30 === 0) return (n / 30) + ' mois';
+    return n + ' jour' + (n > 1 ? 's' : '');
+  }
+
+  /* 3000 FC au taux de 2300 FC pour 1 USD → « 1,30 USD » (équivalent indicatif). */
+  function usdOf(fc, fx) {
+    var r = Number(fx) || 0;
+    if (!r) return '';
+    return (Number(fc) / r).toFixed(2).replace('.', ',') + ' USD';
+  }
+
   /* ---- Labels métier (statuts, rôles, catégories) ---- */
   DP.labels = {
     role: {
@@ -231,7 +245,7 @@
   }
 
   DP.ui = {
-    esc: esc, money: money, date: date, dateTime: dateTime, errMsg: errMsg,
+    esc: esc, money: money, date: date, dateTime: dateTime, errMsg: errMsg, duration: duration, usdOf: usdOf,
     badge: badge, categoryBadge: categoryBadge,
     header: header, card: card, stat: stat, stats: stats, table: table, empty: empty,
     alert: alert, loading: loading, errorBox: errorBox,

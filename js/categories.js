@@ -15,7 +15,7 @@
     ba: {
       nom: 'Alpha',
       code: 'Ba',
-      financement: '100 à 500 USD (indicatif, sans promesse de financement)',
+      financement: '50 à 500 USD (indicatif, sans promesse de financement)',
       resume: 'Pour les microentreprises, les très petites activités et les petites initiatives économiques qui démarrent.',
       parrain: 'Un Bêta (Bb) de votre Agent vous parraine.',
       places: 'Jusqu’à 60 Alpha par Agent.',
@@ -39,7 +39,7 @@
     bb: {
       nom: 'Bêta',
       code: 'Bb',
-      financement: '500 à 2 000 USD (indicatif, sans promesse de financement)',
+      financement: '500 à 2 500 USD (indicatif, sans promesse de financement)',
       resume: 'Pour les petites entreprises et les activités commerciales en développement, dirigées par une personne ayant déjà une certaine expérience.',
       parrain: 'Un Gamma (Bg) de votre Agent vous parraine.',
       places: 'Jusqu’à 30 Bêta par Agent.',
@@ -63,7 +63,7 @@
     bg: {
       nom: 'Gamma',
       code: 'Bg',
-      financement: '2 000 à 5 000 USD (indicatif, sans promesse de financement)',
+      financement: '2 500 à 5 000 USD (indicatif, sans promesse de financement)',
       resume: 'Pour les moyennes entreprises structurées, dont le projet demande un financement plus important.',
       parrain: 'Pas de parrain Bêta : un Gamma est rattaché directement à son Agent.',
       places: 'Jusqu’à 10 Gamma par Agent.',

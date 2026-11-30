@@ -1033,7 +1033,7 @@
           var who = o.beneficiary_id && bens[o.beneficiary_id] ? bcode(bens[o.beneficiary_id]) + ' — ' + bname(bens[o.beneficiary_id]) : pname(owners[o.owner_id]);
           return esc(who) + '<div class="small muted">' + esc(o.category === 'agent' ? 'Agent' : 'Catégorie ' + o.category) + '</div>';
         } },
-        { label: 'Durée', render: function (o) { return o.days + ' j' + '<div class="small muted">' + ui.date(o.starts_on) + ' → ' + ui.date(o.ends_on) + '</div>'; } },
+        { label: 'Durée', render: function (o) { return ui.duration(o.days) + '<div class="small muted">' + ui.date(o.starts_on) + ' → ' + ui.date(o.ends_on) + '</div>'; } },
         { label: 'Montant', cls: 'num', render: function (o) { return ui.money(o.amount_fc, 'FC'); } },
         { label: 'Statut', render: function (o) { return ui.badge(o.status) + '<div class="small muted">' + esc(STATUS_VIS[o.status] || '') + '</div>'; } },
         { label: 'Paiement', render: function (o) { var p = pay[o.id]; return p ? esc(p.status) + (p.reference ? '<div class="small muted">Réf. ' + esc(p.reference) + '</div>' : '') : '—'; } },
@@ -1196,7 +1196,7 @@
     var rows = await DP.api.get('settings', { select: '*', order: 'key.asc' });
     var S = {};
     rows.forEach(function (r) { S[r.key] = r.value; });
-    var vr = S.visibility_rate_fc_per_day || {};
+    var vm = S.visibility_rate_fc_per_month;
     var cm = S.commission_rates || {};
     var caps = S.caps || {};
     el.innerHTML = ui.header('Configuration', 'Paramètres de la plateforme. Chaque changement est enregistré dans le journal d’audit.') +
@@ -1205,11 +1205,8 @@
         ui.field({ name: 'fx', label: 'Taux de change (FC pour 1 USD)', type: 'number', dataType: 'number', step: 'any', min: 1, required: true, value: S.exchange_rate_fc_per_usd }) +
         ui.field({ name: 'free', label: 'Publications gratuites par Agent et par mois', type: 'number', dataType: 'number', min: 0, required: true, value: S.agent_free_offers_per_month }) +
         '<div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div></form>') +
-      ui.card('Tarifs de visibilité (FC par jour)', '<form class="form" id="f-vis" data-reset="false">' +
-        ui.field({ name: 'ba', label: 'Ba — Alpha', type: 'number', dataType: 'number', step: 'any', min: 0, required: true, value: vr.ba }) +
-        ui.field({ name: 'bb', label: 'Bb — Bêta', type: 'number', dataType: 'number', step: 'any', min: 0, required: true, value: vr.bb }) +
-        ui.field({ name: 'bg', label: 'Bg — Gamma', type: 'number', dataType: 'number', step: 'any', min: 0, required: true, value: vr.bg }) +
-        ui.field({ name: 'agent', label: 'Agent', type: 'number', dataType: 'number', step: 'any', min: 0, required: true, value: vr.agent, hint: 'Tarifs non définitifs tant qu’ils ne sont pas validés.' }) +
+      ui.card('Tarif de visibilité (FC par mois)', '<form class="form" id="f-vis" data-reset="false">' +
+        ui.field({ name: 'month', label: 'Tarif mensuel, le même pour tous (FC)', type: 'number', dataType: 'number', step: 'any', min: 0, required: true, value: vm, hint: 'Tarif de la première année, par mois (1 mois = 30 jours). Les commandes déjà enregistrées ne changent pas.' }) +
         '<div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div></form>') +
       ui.card('Fonctionnalités', '<form class="form" id="f-feat" data-reset="false">' +
         ui.field({ name: 'carrefour_enabled', label: 'Espace Carrefours ouvert', type: 'checkbox', value: S.carrefour_enabled === true }) +
@@ -1230,8 +1227,8 @@
       return 'Paramètres enregistrés.';
     });
     ui.bindForm(el.querySelector('#f-vis'), async function (d) {
-      await DP.api.update('settings', { key: 'eq.visibility_rate_fc_per_day' }, { value: { ba: d.ba, bb: d.bb, bg: d.bg, agent: d.agent } });
-      return 'Tarifs enregistrés.';
+      await DP.api.update('settings', { key: 'eq.visibility_rate_fc_per_month' }, { value: d.month });
+      return 'Tarif enregistré.';
     });
     ui.bindForm(el.querySelector('#f-feat'), async function (d) {
       await DP.api.update('settings', { key: 'eq.carrefour_enabled' }, { value: d.carrefour_enabled });

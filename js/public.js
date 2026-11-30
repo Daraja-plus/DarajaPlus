@@ -304,9 +304,9 @@
       path: '/beneficiaires', public: true, title: 'Bénéficiaires',
       render: function (el) {
         var cats = [
-          ['ba', 'Alpha', 'Très petites activités, petits entrepreneurs et petites initiatives économiques.', '100 à 500 USD'],
-          ['bb', 'Bêta', 'Petites entreprises et activités en développement, entrepreneurs ayant déjà une expérience.', '500 à 2 000 USD'],
-          ['bg', 'Gamma', 'Moyennes entreprises, entreprises structurées et projets nécessitant des financements plus importants.', '2 000 à 5 000 USD']
+          ['ba', 'Alpha', 'Très petites activités, petits entrepreneurs et petites initiatives économiques.', '50 à 500 USD'],
+          ['bb', 'Bêta', 'Petites entreprises et activités en développement, entrepreneurs ayant déjà une expérience.', '500 à 2 500 USD'],
+          ['bg', 'Gamma', 'Moyennes entreprises, entreprises structurées et projets nécessitant des financements plus importants.', '2 500 à 5 000 USD']
         ];
         el.innerHTML = head('Pour les MPME et les porteurs de projets', 'Trois catégories pour organiser les besoins de financement.', 'Bénéficiaires') +
           '<div class="grid">' + cats.map(function (c) {

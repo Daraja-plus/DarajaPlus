@@ -64,7 +64,7 @@ const FIXTURE = {
   settings: [
     { key: 'agent_free_offers_per_month', value: 5 }, { key: 'exchange_rate_fc_per_usd', value: 2300 },
     { key: 'carrefour_enabled', value: true }, { key: 'payments_enabled', value: false },
-    { key: 'visibility_rate_fc_per_day', value: { ba: 100, bb: 150, bg: 200, agent: 300 } },
+    { key: 'visibility_rate_fc_per_month', value: 3000 },
     { key: 'commission_rates', value: { host: 0.03, agent: 0, total: 0.1, darajaplus: 0.07 } },
     { key: 'caps', value: { hosts: 5, agents: 50, partners: 100, ba_per_bb: 2, bb_per_bg: 3, ba_per_agent: 60, bb_per_agent: 30, bg_per_agent: 10, agents_per_host: 10 } }
   ]
