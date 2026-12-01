@@ -8,7 +8,8 @@
 -- devient « beneficiary » au lieu d'être accepté.
 -- Choix proposé (à confirmer) : devenir bénéficiaire plutôt que refuser l'inscription.
 --
--- Migration NON appliquée. Test en transaction annulée seulement.
+-- Migration appliquée en production le 1 déc. 2026, après accord du promoteur.
+-- Test en transaction annulée avant application (5 cas).
 
 create or replace function public.handle_new_user()
 returns trigger
