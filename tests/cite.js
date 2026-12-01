@@ -10,14 +10,18 @@
    - aucun non-Administrateur ne lit la table etablissements ni n’appelle la publication ;
    - aucun non-Administrateur ne voit de propriétaire.
 
+   - téléphone (390 px) : aucune page ne défile horizontalement (le tableau peut défiler dans son cadre).
    Usage :
      1) servir le dossier :  python3 -m http.server 8765 --directory /chemin/vers/DarajaPlus
-     2) lancer le test   :  node tests/cite.js            (variable BASE pour une autre adresse)
+     2) lancer le test   :  node tests/cite.js            (ordinateur, 1280 px)
+                            VIEWPORT=telephone node tests/cite.js   (téléphone, 390 px)
+        (variable BASE pour une autre adresse)
    Prérequis : Playwright avec Chromium installé. */
 
 const { chromium } = require('playwright');
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8765/';
+const TAILLE = process.env.VIEWPORT === 'telephone' ? { width: 390, height: 844 } : { width: 1280, height: 900 };
 const SB = 'https://nfcfwvrllacpvlcsoycp.supabase.co';
 const CORS = {
   'access-control-allow-origin': '*',
@@ -187,8 +191,8 @@ async function verifier(browser, cas) {
   const profil = PROFILS[cas.profil];
   const etat = { publies: new Set(cas.publies || []), appels: [], lectureTable: false };
   const erreurs = [];
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-  const session = { access_token: 'test-token', refresh_token: 'test-refresh', expires_at: 4102444800, user: { id: profil.id, email: profil.email } };
+  const context = await browser.newContext({ viewport: TAILLE });
+  const session ={ access_token: 'test-token', refresh_token: 'test-refresh', expires_at: 4102444800, user: { id: profil.id, email: profil.email } };
   await context.addInitScript((s) => { try { localStorage.setItem('daraja.session.v1', JSON.stringify(s)); } catch (e) { /* ignoré */ } }, session);
   await context.route(SB + '/**', (route) => repondre(route, profil, etat));
 
@@ -240,7 +244,8 @@ async function verifier(browser, cas) {
       texte: vue ? vue.textContent : '',
       stats: Array.from(document.querySelectorAll('#view .stat-value')).map((s) => s.textContent.trim()),
       entetes: Array.from(document.querySelectorAll('#view th')).map((th) => th.textContent.trim()),
-      boutons: document.querySelectorAll('button[data-publie]').length
+      boutons: document.querySelectorAll('button[data-publie]').length,
+      debordement: document.documentElement.scrollWidth - document.documentElement.clientWidth
     };
   });
 
@@ -266,6 +271,7 @@ function verdict(r) {
   (a.presents || []).forEach((m) => attendre(t.indexOf(m) !== -1, 'absent de la page : ' + m));
   (a.absents || []).forEach((m) => attendre(t.indexOf(m) === -1, 'présent alors qu’il ne doit pas l’être : ' + m));
   attendre(r.erreurs.length === 0, 'erreurs JavaScript : ' + r.erreurs.join(' | '));
+  attendre(bilan.debordement <= 0, 'défilement horizontal de la page : ' + bilan.debordement + ' px');
 
   if (cas.admin) {
     attendre(bilan.stats.join(',') === '1200,3,1197', 'totaux administrateur inattendus : ' + bilan.stats.join(','));
