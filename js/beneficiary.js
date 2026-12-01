@@ -74,6 +74,27 @@
     var rows = await DP.api.get('profiles', { select: 'id,prenom,nom,identifiant,wish_category,wish_at,photo_path', id: 'eq.' + DP.api.uid });
     return rows[0] || {};
   }
+  /* Établissement attribué au compte (attribution à l’acceptation de la catégorie). Carte facultative :
+     tant que la migration n’est pas appliquée ou en cas d’erreur, la carte est simplement absente. */
+  async function mesEtablissements() {
+    try {
+      var rows = await DP.api.rpc('mes_etablissements', {});
+      return Array.isArray(rows) ? rows : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function etablissementCard(etabs) {
+    if (!etabs.length) return '';
+    return ui.card('Mon établissement', etabs.map(function (e) {
+      return '<div class="etab-row">' +
+        '<p><strong>Code : ' + esc(e.code) + '</strong><br><span class="small muted">R' + esc(e.rue) + ' · ' + esc(catLabel(e.categorie)) + ' · place ' + esc(e.place) + '</span></p>' +
+        '<form class="form" data-etab-form="' + esc(e.code) + '">' +
+        '<div class="field field-full"><label class="field-label" for="etab-' + esc(e.code) + '">Nom de votre établissement (2 à 120 caractères)</label>' +
+        '<input class="input" id="etab-' + esc(e.code) + '" maxlength="120" value="' + esc(e.nom || '') + '"></div>' +
+        '<div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer le nom</button></div></form></div>';
+    }).join(''));
+  }
   function noBen(el, title) {
     el.innerHTML = ui.header(title || 'Mon espace') +
       ui.alert('warn', '<strong>Fiche en cours de rattachement.</strong> Votre compte est validé, mais votre fiche bénéficiaire n’est pas encore liée. Contactez votre Agent.');
@@ -84,6 +105,7 @@
     var b = await myBen();
     if (!b) return noBen(el, 'Mon tableau de bord');
     var pr = await profileRow();
+    var etabs = await mesEtablissements();
     /* Tant que la catégorie n'est pas acceptée, l'état du choix sert à guider l'étape suivante. */
     var cstate = b.category ? null : await DP.api.rpc('beneficiary_category_state', {});
     var r = await Promise.all([
@@ -115,7 +137,7 @@
     var activite = ui.card('Votre activité', '<p class="small muted">Présentez votre entreprise ou votre activité : nom, secteur, description, produits et services. Elle apparaît ensuite dans votre profil.</p>' +
       '<div class="btn-row"><a class="btn btn-blue" href="#/espace/entreprises">Présenter mon activité</a></div>');
 
-    el.innerHTML = ui.header('Bonjour ' + (b.prenom || '') + ' !', statusText) + step + presentation + activite +
+    el.innerHTML = ui.header('Bonjour ' + (b.prenom || '') + ' !', statusText) + step + presentation + activite + etablissementCard(etabs) +
       ui.card(null, '<dl class="kv">' +
         '<dt>Identifiant</dt><dd><strong>' + esc(pr.identifiant || '—') + '</strong></dd>' +
         '<dt>Code</dt><dd>' + esc(b.code || 'Attribué quand votre catégorie est acceptée') + '</dd>' +
@@ -137,6 +159,17 @@
         '<a class="btn btn-outline" href="#/espace/etablissements">Voir les autres établissements</a>' +
         '<a class="btn btn-outline" href="#/espace/profil">Mon profil et mes pièces</a>' +
         '<a class="btn btn-ghost" href="#/messages">Écrire à l’Administrateur</a></div>');
+    el.querySelectorAll('form[data-etab-form]').forEach(function (f) {
+      f.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        try {
+          await DP.api.rpc('etablissement_nommer', { p_code: f.dataset.etabForm, p_nom: f.querySelector('input').value.trim() });
+          ui.toast('Nom de l’établissement enregistré.', 'ok');
+        } catch (e) {
+          ui.toast(ui.errMsg(e), 'bad');
+        }
+      });
+    });
     await DP.feed.mount(el);
   }
 
