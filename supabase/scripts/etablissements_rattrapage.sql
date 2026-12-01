@@ -14,6 +14,12 @@
 --   c) lancer la partie « Application » après accord.
 -- La partie « Application » est une seule transaction : si une fiche n'a pas d'établissement libre,
 -- tout est annulé et rien n'est modifié. En cas d'erreur, lancer ROLLBACK avant de relancer.
+--
+-- Statut : partie « Application » lancée en production le 1 déc. 2026, après accord du promoteur.
+-- Résultat : 13 établissements attribués, 0 conflit, 13 notifications « Votre établissement est attribué ».
+-- Effet non prévu à l'écriture : la mise à jour sans changement de valeur a aussi déclenché le journal
+-- d'audit existant de la table beneficiaries (13 entrées « beneficiaries · update »). Ce script ne doit pas
+-- être relancé : il n'a plus d'objet (toutes les fiches actives sont attribuées).
 
 -- =============================================================================
 -- b) Aperçu : lecture seule

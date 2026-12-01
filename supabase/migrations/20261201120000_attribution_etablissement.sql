@@ -17,14 +17,14 @@
 -- Trace : chaque changement de propriétaire est journalisé (audit_row), comme le « Rendu public ».
 -- Ce journal prévient aussi les Administrateurs : une notification par attribution.
 --
--- Fiches déjà actives (13 au 1er déc. 2026, lecture seule) : cette migration n'attribue rien à elle seule. Leur rattachement
--- est un choix distinct, à faire après accord (voir supabase/scripts/etablissements_rattrapage.sql).
+-- Fiches déjà actives (13 au 1er déc. 2026) : cette migration n'attribue rien à elle seule. Leur rattachement
+-- se fait ensuite par supabase/scripts/etablissements_rattrapage.sql, après accord.
 --
--- Migration NON appliquée en production à la rédaction. Tests en transaction annulée seulement :
+-- Migration appliquée en production le 1 déc. 2026, après accord du promoteur. Tests en transaction annulée :
 --   attribution, changement de catégorie, archivage, réactivation, remplacement de compte, nom, refus,
 --   trace (7 changements de propriétaire) : OK ;
---   rattrapage des 13 fiches actives (supabase/scripts/etablissements_rattrapage.sql) : OK,
---   13 établissements attribués, 13 notifications, 0 conflit.
+--   rattrapage des 13 fiches actives : OK en test, puis appliqué en production : 13 établissements
+--   attribués, 0 conflit, 13 notifications « Votre établissement est attribué ».
 
 -- -----------------------------------------------------------------------------
 -- 1. Numéro de rue selon la catégorie (1 = R1 Gamma, 2 = R2 Bêta, 3 = R3 Alpha)
