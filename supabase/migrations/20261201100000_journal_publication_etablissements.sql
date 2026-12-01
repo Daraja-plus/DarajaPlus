@@ -11,7 +11,9 @@
 -- Les créations des 5 000 établissements (30 nov.) ne sont pas journalisées : elles ont précédé ce déclencheur.
 -- Les changements de propriétaire (P2) devront être ajoutés à ce déclencheur quand P2 existera.
 --
--- Migration NON appliquée en production. Test en transaction annulée seulement.
+-- Migration appliquée en production le 1 déc. 2026, après accord du promoteur.
+-- Test en transaction annulée avant application. Vérifiée après application :
+-- déclencheur présent et actif, journal d'audit inchangé (403 lignes), 5 000 établissements, 0 publié.
 
 create trigger audit_etablissements_publie
   after update of publie on public.etablissements
