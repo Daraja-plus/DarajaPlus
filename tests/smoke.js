@@ -110,6 +110,7 @@ function fakeResponse(req, role, withData) {
   if (p === '/rest/v1/rpc/admin_utilisateurs_par_categorie') return { administrateur: 1, hotes: 2, agents: 1, bg: 1, bb: 3, ba: 5, attente: 4, partenaires: 1, autres: 0, total: 18 };
   if (p === '/rest/v1/rpc/agent_quota') return { bg: 1, bb: 2, ba: 3, total: 6, caps: { bg: 10, bb: 30, ba: 60, total: 100 }, free_offers_used: 1, free_offers_quota: 5 };
   if (p === '/rest/v1/rpc/refresh_visibility') return 2;
+  if (p === '/rest/v1/rpc/partner_available_projects') return [];
   if (p.indexOf('/rest/v1/rpc/') === 0) return {};
   if (p.indexOf('/rest/v1/') === 0 && req.method() === 'GET') {
     const table = p.slice('/rest/v1/'.length);
