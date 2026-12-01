@@ -95,6 +95,47 @@
         '<div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer le nom</button></div></form></div>';
     }).join(''));
   }
+  /* Besoins de financement des établissements du compte. Carte facultative : sans la migration, ou en cas d'erreur,
+     la fonction renvoie null et la carte est absente. */
+  async function mesBesoins() {
+    try {
+      var rows = await DP.api.rpc('mes_besoins', {});
+      return Array.isArray(rows) ? rows : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  var STATUT_BESOIN = { en_cours: 'En cours', en_attente_appui: 'En attente d’appui', satisfait: 'Satisfait' };
+  function besoinsCard(etabs, besoins) {
+    var blocs = etabs.map(function (e) {
+      var mine = besoins.filter(function (b) { return b.etablissement_code === e.code; });
+      var lignes = mine.length ? mine.map(function (b) {
+        var fini = b.statut === 'satisfait';
+        var statut = fini
+          ? '<span class="small"><strong>' + esc(STATUT_BESOIN.satisfait) + '</strong> (seul l’Administrateur peut le modifier)</span>'
+          : '<select class="input" data-besoin-statut="' + esc(String(b.id)) + '" aria-label="Statut du besoin">' +
+            ['en_cours', 'en_attente_appui'].map(function (s) {
+              return '<option value="' + s + '"' + (b.statut === s ? ' selected' : '') + '>' + esc(STATUT_BESOIN[s]) + '</option>';
+            }).join('') + '</select>';
+        var suppr = fini ? '' : ' <button class="btn btn-ghost" type="button" data-besoin-del="' + esc(String(b.id)) + '">Supprimer</button>';
+        return '<li class="etab-row"><p><strong>' + esc(b.objet) + '</strong> · ' + esc(String(b.montant)) + ' USD' +
+          (b.echeance ? ' · échéance ' + esc(b.echeance) : '') + '</p>' +
+          '<div class="btn-row">' + statut + suppr + '</div></li>';
+      }).join('') : '<li class="small muted">Aucun besoin pour cet établissement.</li>';
+      return '<h4 class="small" style="margin:.6rem 0 .2rem">' + esc(e.code) + '</h4>' +
+        '<ul class="small" style="margin:0 0 .6rem;padding-left:0;list-style:none">' + lignes + '</ul>' +
+        '<form class="form" data-besoin-form="' + esc(e.code) + '">' +
+        '<div class="field field-full"><label class="field-label" for="bes-obj-' + esc(e.code) + '">Ce dont l’établissement a besoin (3 à 200 caractères)</label>' +
+        '<input class="input" id="bes-obj-' + esc(e.code) + '" maxlength="200" required></div>' +
+        '<div class="field"><label class="field-label" for="bes-mt-' + esc(e.code) + '">Montant (USD)</label>' +
+        '<input class="input" id="bes-mt-' + esc(e.code) + '" type="number" min="0.01" step="0.01" required></div>' +
+        '<div class="field"><label class="field-label" for="bes-ech-' + esc(e.code) + '">Échéance (facultatif)</label>' +
+        '<input class="input" id="bes-ech-' + esc(e.code) + '" type="date"></div>' +
+        '<div class="form-actions"><button class="btn btn-blue" type="submit">Ajouter ce besoin</button></div></form>';
+    }).join('<hr>');
+    return ui.card('Besoins de financement',
+      '<p class="small muted">Chaque besoin est rattaché à votre établissement, dans la limite de la catégorie. Un partenaire ne voit un établissement que s’il est rendu public par l’Administrateur, et jamais vos coordonnées.</p>' + blocs);
+  }
   function noBen(el, title) {
     el.innerHTML = ui.header(title || 'Mon espace') +
       ui.alert('warn', '<strong>Fiche en cours de rattachement.</strong> Votre compte est validé, mais votre fiche bénéficiaire n’est pas encore liée. Contactez votre Agent.');
@@ -106,6 +147,7 @@
     if (!b) return noBen(el, 'Mon tableau de bord');
     var pr = await profileRow();
     var etabs = await mesEtablissements();
+    var besoins = etabs.length ? await mesBesoins() : null;
     /* Tant que la catégorie n'est pas acceptée, l'état du choix sert à guider l'étape suivante. */
     var cstate = b.category ? null : await DP.api.rpc('beneficiary_category_state', {});
     var r = await Promise.all([
@@ -137,7 +179,7 @@
     var activite = ui.card('Votre activité', '<p class="small muted">Présentez votre entreprise ou votre activité : nom, secteur, description, produits et services. Elle apparaît ensuite dans votre profil.</p>' +
       '<div class="btn-row"><a class="btn btn-blue" href="#/espace/entreprises">Présenter mon activité</a></div>');
 
-    el.innerHTML = ui.header('Bonjour ' + (b.prenom || '') + ' !', statusText) + step + presentation + activite + etablissementCard(etabs) +
+    el.innerHTML = ui.header('Bonjour ' + (b.prenom || '') + ' !', statusText) + step + presentation + activite + etablissementCard(etabs) + (besoins ? besoinsCard(etabs, besoins) : '') +
       ui.card(null, '<dl class="kv">' +
         '<dt>Identifiant</dt><dd><strong>' + esc(pr.identifiant || '—') + '</strong></dd>' +
         '<dt>Code</dt><dd>' + esc(b.code || 'Attribué quand votre catégorie est acceptée') + '</dd>' +
@@ -165,6 +207,47 @@
         try {
           await DP.api.rpc('etablissement_nommer', { p_code: f.dataset.etabForm, p_nom: f.querySelector('input').value.trim() });
           ui.toast('Nom de l’établissement enregistré.', 'ok');
+        } catch (e) {
+          ui.toast(ui.errMsg(e), 'bad');
+        }
+      });
+    });
+    el.querySelectorAll('form[data-besoin-form]').forEach(function (f) {
+      f.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        var champs = f.querySelectorAll('input');
+        var montant = Number(champs[1].value);
+        if (!(montant > 0)) {
+          ui.toast('Indiquez un montant supérieur à 0.', 'bad');
+          return;
+        }
+        try {
+          await DP.api.rpc('besoin_ajouter', { p_code: f.dataset.besoinForm, p_objet: champs[0].value.trim(), p_montant: montant, p_echeance: champs[2].value || null });
+          ui.toast('Besoin enregistré.', 'ok');
+          await renderHome(el);
+        } catch (e) {
+          ui.toast(ui.errMsg(e), 'bad');
+        }
+      });
+    });
+    el.querySelectorAll('select[data-besoin-statut]').forEach(function (s) {
+      s.addEventListener('change', async function () {
+        try {
+          await DP.api.rpc('besoin_changer_statut', { p_id: Number(s.dataset.besoinStatut), p_statut: s.value });
+          ui.toast('Statut du besoin mis à jour.', 'ok');
+          await renderHome(el);
+        } catch (e) {
+          ui.toast(ui.errMsg(e), 'bad');
+        }
+      });
+    });
+    el.querySelectorAll('button[data-besoin-del]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        if (!window.confirm('Supprimer ce besoin ?')) return;
+        try {
+          await DP.api.rpc('besoin_supprimer', { p_id: Number(btn.dataset.besoinDel) });
+          ui.toast('Besoin supprimé.', 'ok');
+          await renderHome(el);
         } catch (e) {
           ui.toast(ui.errMsg(e), 'bad');
         }
