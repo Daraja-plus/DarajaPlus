@@ -15,7 +15,8 @@
 --
 -- Vérification (production, lecture seule, 30 nov. 2026) : 16 Agents, tous actifs, 0 sans quartier.
 --
--- Migration NON appliquée. Test en transaction annulée seulement.
+-- Migration appliquée en production le 1 déc. 2026, après accord du promoteur.
+-- Test en transaction annulée avant application (5 cas).
 
 alter table public.profiles
   add constraint profiles_agent_quartier_obligatoire
