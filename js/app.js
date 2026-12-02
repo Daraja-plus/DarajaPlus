@@ -225,7 +225,7 @@
     { key: 'affectations', label: 'Affectations et catégories', kinds: ['affectation', 'categorie'] },
     { key: 'messages', label: 'Messages et annonces', kinds: ['message', 'annonce', 'contact'] },
     { key: 'projets', label: 'Projets, offres et présentations', kinds: ['projet', 'presentation', 'offre', 'document', 'beneficiaire', 'carrefour'] },
-    { key: 'finance', label: 'Financement et visibilité', kinds: ['mise_en_relation', 'resultat', 'visibilite'] },
+    { key: 'finance', label: 'Financement et visibilité', kinds: ['mise_en_relation', 'resultat', 'visibilite', 'besoin'] },
     { key: 'audit', label: 'Journal d’activité', kinds: ['audit'] }
   ];
   var NOTIF_AUTRES = { key: 'autres', label: 'Autres', kinds: [] };

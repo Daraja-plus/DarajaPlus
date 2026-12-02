@@ -1,31 +1,33 @@
--- DarajaPlus — P3 : besoins de financement par établissement (migration rédigée le 1 déc. 2026)
+-- DarajaPlus — P3 : besoins de financement par établissement (rédigée le 1 déc. 2026, révisée le 2 déc. 2026)
 --
 -- Règles (claude/Modele_etablissements_DarajaPlus_v1.md, §1 et §4) :
 --  - [Décidé] La personne ajoute un ou plusieurs besoins à son établissement, dans la limite de sa catégorie.
 --  - [Décidé] Statuts : « en cours », « en attente d'appui », « satisfait ».
---  - [Délégué] Plafond : total des besoins d'un établissement <= maximum de sa catégorie.
---    Maximums retenus provisoirement : Ba 500 USD, Bb 2 000 USD, Bg 5 000 USD (fourchettes du cahier des charges).
---    CONTRADICTION NON TRANCHÉE : le document de décision indique « Bb 2 500 $ ». Le promoteur doit trancher.
+--  - [Décidé, 2 déc.] Plafond Bêta : 2 500 USD, retenu par le promoteur. Le cahier des charges indique 500 à 2 000 USD :
+--    à aligner dans le cahier. Ba (500 USD) et Bg (5 000 USD) : fourchettes du cahier, conservées.
 --    Le plafond est dans settings (clé besoin_plafonds) : une seule mise à jour suffit pour le changer.
---  - [Proposition, à valider] Le propriétaire met un besoin « en cours » ou « en attente d'appui ». Seul l'Administrateur
---    pose « satisfait » (un résultat positif doit être vérifiable). Un besoin « satisfait » ne peut plus être
---    modifié ni supprimé par le propriétaire.
---  - [À confirmer] Les besoins « satisfaits » comptent-ils dans le total plafonné ? Ici oui (le total est cumulé).
---  - Tout changement est journalisé (audit_row), comme les autres opérations sensibles. Chaque changement notifie
---    aussi les Administrateurs (règle du journal). [À confirmer] : l'accord du promoteur sur ces notifications
---    par besoin n'est pas encore donné.
---  - Lecture : le propriétaire et l'Administrateur. Le partenaire ne voit que les besoins des établissements
---    rendus publics, par la fonction besoins_publies(), sans propriétaire ni coordonnées.
+--  - [Délégué, 2 déc.] Les besoins « satisfait » ne comptent pas dans le total plafonné : un besoin satisfait n'est plus
+--    un besoin en cours. Choix de Claude, sur délégation du promoteur (« fais ce qui est mieux »).
+--    Rouvrir un besoin satisfait vérifie le même plafond.
+--  - [Proposition, appliquée avec l'accord du 2 déc.] Le propriétaire met un besoin « en cours » ou « en attente
+--    d'appui ». Seul l'Administrateur pose « satisfait » (un résultat positif doit être vérifiable). Un besoin
+--    « satisfait » ne peut plus être modifié ni supprimé par le propriétaire.
+--  - [Décidé, 2 déc.] Chaque ajout, modification, suppression et changement de statut notifie les Administrateurs
+--    (type « besoin »). Les actions d'un Administrateur ne le notifient pas, comme pour les autres notifications.
+--  - Tout changement est journalisé (audit_row).
+--  - Lecture : le propriétaire et l'Administrateur. Le partenaire ne voit que les besoins des établissements rendus
+--    publics, par la fonction besoins_publies(), sans propriétaire ni coordonnées.
 --
--- Hors périmètre : usage des fonds, pièces justificatives, devises autres que USD.
--- Non appliquée en production à la rédaction : accord du promoteur requis.
+-- Hors périmètre : usage des fonds, pièces justificatives, devises autres que USD, écran administrateur des besoins
+-- (les notifications renvoient à la liste des notifications).
+-- Accord du promoteur pour l'application en production : 2 déc. 2026.
 
 -- -----------------------------------------------------------------------------
 -- 1. Plafonds par catégorie (paramètres modifiables)
 -- -----------------------------------------------------------------------------
 
 insert into public.settings (key, value)
-values ('besoin_plafonds', '{"ba": 500, "bb": 2000, "bg": 5000}')
+values ('besoin_plafonds', '{"ba": 500, "bb": 2500, "bg": 5000}')
 on conflict (key) do nothing;
 
 create or replace function public.besoin_plafond(p_categorie text)
@@ -93,7 +95,69 @@ create trigger audit_besoins_etablissement
 
 
 -- -----------------------------------------------------------------------------
--- 3. Fonctions d'écriture (le propriétaire, ou l'Administrateur pour le statut)
+-- 3. Notifications des Administrateurs : chaque changement, sauf les actions d'un Administrateur
+-- -----------------------------------------------------------------------------
+
+create or replace function public.besoin_notifier_admins()
+returns trigger
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+declare
+  v_code text;
+  v_objet text;
+  v_montant numeric;
+  v_statut text;
+  v_titre text;
+  v_statut_libelle text;
+begin
+  -- Comme les autres notifications : l'Administrateur n'est pas notifié de ses propres actions.
+  if public.is_admin() then return null; end if;
+
+  if tg_op = 'DELETE' then
+    v_code := old.etablissement_code; v_objet := old.objet; v_montant := old.montant; v_statut := old.statut;
+    v_titre := 'Besoin de financement supprimé';
+  elsif tg_op = 'INSERT' then
+    v_code := new.etablissement_code; v_objet := new.objet; v_montant := new.montant; v_statut := new.statut;
+    v_titre := 'Nouveau besoin de financement';
+  else
+    -- Mise à jour : seulement si une donnée utile a réellement changé.
+    if (old.objet, old.montant, old.echeance, old.statut)
+       is not distinct from (new.objet, new.montant, new.echeance, new.statut) then
+      return null;
+    end if;
+    v_code := new.etablissement_code; v_objet := new.objet; v_montant := new.montant; v_statut := new.statut;
+    v_titre := case when old.statut is distinct from new.statut
+                    then 'Statut d’un besoin de financement modifié'
+                    else 'Besoin de financement modifié' end;
+  end if;
+
+  v_statut_libelle := case v_statut
+    when 'en_cours' then 'en cours'
+    when 'en_attente_appui' then 'en attente d’appui'
+    when 'satisfait' then 'satisfait'
+  end;
+
+  insert into public.notifications (recipient_id, kind, title, body, link)
+  select p.id, 'besoin', v_titre,
+         left(v_code || ' — ' || v_objet || ' — ' || v_montant::text || ' USD — ' || v_statut_libelle, 300),
+         '#/notifications'
+    from public.profiles p
+   where p.role = 'admin';
+
+  return null;
+end $$;
+
+drop trigger if exists besoins_notifier_admins on public.besoins_etablissement;
+create trigger besoins_notifier_admins
+  after insert or update or delete on public.besoins_etablissement
+  for each row execute function public.besoin_notifier_admins();
+
+
+-- -----------------------------------------------------------------------------
+-- 4. Fonctions d'écriture (le propriétaire, ou l'Administrateur pour le statut)
+--    Le total plafonné ne compte que les besoins non satisfaits.
 -- -----------------------------------------------------------------------------
 
 create or replace function public.besoin_ajouter(
@@ -136,7 +200,8 @@ begin
   v_plafond := public.besoin_plafond(v_categorie);
   select coalesce(sum(b.montant), 0) into v_total
     from public.besoins_etablissement b
-   where b.etablissement_code = p_code;
+   where b.etablissement_code = p_code
+     and b.statut <> 'satisfait';
 
   if v_total + v_montant > v_plafond then
     raise exception 'Le total des besoins de cet établissement ne peut pas dépasser % USD (il reste % USD)',
@@ -192,14 +257,19 @@ begin
     raise exception 'Le montant doit être supérieur à 0';
   end if;
 
-  v_plafond := public.besoin_plafond(v_categorie);
-  select coalesce(sum(b.montant), 0) into v_total
-    from public.besoins_etablissement b
-   where b.etablissement_code = v_besoin.etablissement_code and b.id <> p_id;
+  -- Un besoin satisfait ne compte pas dans le total : seul un besoin non satisfait est contrôlé.
+  if v_besoin.statut <> 'satisfait' then
+    v_plafond := public.besoin_plafond(v_categorie);
+    select coalesce(sum(b.montant), 0) into v_total
+      from public.besoins_etablissement b
+     where b.etablissement_code = v_besoin.etablissement_code
+       and b.id <> p_id
+       and b.statut <> 'satisfait';
 
-  if v_total + v_montant > v_plafond then
-    raise exception 'Le total des besoins de cet établissement ne peut pas dépasser % USD (il reste % USD)',
-      v_plafond, v_plafond - v_total;
+    if v_total + v_montant > v_plafond then
+      raise exception 'Le total des besoins de cet établissement ne peut pas dépasser % USD (il reste % USD)',
+        v_plafond, v_plafond - v_total;
+    end if;
   end if;
 
   update public.besoins_etablissement
@@ -245,6 +315,9 @@ set search_path to 'public'
 as $$
 declare
   v_besoin public.besoins_etablissement%rowtype;
+  v_categorie text;
+  v_plafond numeric;
+  v_total numeric;
 begin
   if auth.uid() is null then raise exception 'Connexion requise'; end if;
   if p_statut not in ('en_cours', 'en_attente_appui', 'satisfait') then
@@ -270,6 +343,23 @@ begin
     raise exception 'Besoin introuvable ou non attribué à votre compte';
   end if;
 
+  -- Rouvrir un besoin satisfait le remet dans le total plafonné : même contrôle que pour un ajout.
+  if v_besoin.statut = 'satisfait' and p_statut <> 'satisfait' then
+    select e.categorie into v_categorie
+      from public.etablissements e
+     where e.code = v_besoin.etablissement_code;
+    v_plafond := public.besoin_plafond(v_categorie);
+    select coalesce(sum(b.montant), 0) into v_total
+      from public.besoins_etablissement b
+     where b.etablissement_code = v_besoin.etablissement_code
+       and b.id <> p_id
+       and b.statut <> 'satisfait';
+
+    if v_total + v_besoin.montant > v_plafond then
+      raise exception 'Rouvrir ce besoin dépasserait le total autorisé de cet établissement (% USD)', v_plafond;
+    end if;
+  end if;
+
   update public.besoins_etablissement
      set statut = p_statut, updated_at = now()
    where id = p_id;
@@ -277,7 +367,7 @@ end $$;
 
 
 -- -----------------------------------------------------------------------------
--- 4. Lectures par fonction
+-- 5. Lectures par fonction
 -- -----------------------------------------------------------------------------
 
 create or replace function public.mes_besoins()
@@ -330,7 +420,7 @@ $$;
 
 
 -- -----------------------------------------------------------------------------
--- 5. Droits d'exécution
+-- 6. Droits d'exécution
 -- -----------------------------------------------------------------------------
 
 revoke all on function public.besoin_ajouter(text, text, numeric, date) from public, anon;
