@@ -178,6 +178,14 @@ async function scenarioPublicPhone(browser) {
     check(r[0] + ' : barre du bas présente', (await page.locator('.tabbar > *').count()) === 4);
     check(r[0] + ' : pas de défilement horizontal', (await horizontalOverflow(page)) <= 1);
   }
+  /* Confidentialité : aucun pourcentage de commission (parts de DarajaPlus, de l'Hôte, de l'Agent) sur les pages publiques. */
+  for (const h of ['#/tarifs', '#/faq', '#/fonctionnement', '#/partenaires', '#/beneficiaires', '#/carrefours', '#/a-propos']) {
+    await page.goto(BASE + h);
+    await page.waitForSelector('#view .page-head', { timeout: 15000 });
+    await page.waitForTimeout(150);
+    const txt = await page.locator('#view').innerText();
+    check(h + ' : aucun pourcentage de commission affiché', !/\d\s*%/.test(txt) && !/Hôte responsable/.test(txt), (txt.match(/.{0,30}\d\s*%.{0,20}/) || [''])[0]);
+  }
   await page.goto(BASE + '#/reseau');
   await page.waitForSelector('#view .who-card', { timeout: 15000 });
   check('#/reseau : inscription bénéficiaire et partenaire',

@@ -316,11 +316,7 @@
             '<p class="small muted">Tarif de la première année, par mois. Référence de calcul : 1 USD = 2 300 FC, à titre indicatif. La date et la source du taux seront précisées.</p>') +
           box('Publications des Agents', '<p>Chaque Agent dispose de <strong>5 publications gratuites par mois</strong>. Le prix au-delà de ce quota est <strong>à définir</strong>.</p>') +
           box('Commission sur un financement obtenu',
-            '<div class="table-wrap"><table class="price-table"><thead><tr><th>Part</th><th>Taux</th><th>Exemple pour 5 000 USD</th></tr></thead><tbody>' +
-            '<tr><td>DarajaPlus</td><td>7 %</td><td>350 USD</td></tr>' +
-            '<tr><td>Hôte responsable</td><td>3 % (inclus dans les 10 %)</td><td>150 USD</td></tr>' +
-            '<tr><td>Agent</td><td>Part à préciser, prise sur celle de DarajaPlus</td><td>à préciser</td></tr>' +
-            '<tr><th>Total</th><th>10 %</th><th>500 USD</th></tr></tbody></table></div>' +
+            '<p>Une commission peut s’appliquer lorsqu’un financement est obtenu grâce à une mise en relation DarajaPlus. Son taux et sa répartition sont communiqués par l’administration aux seules personnes concernées, avant toute application.</p>' +
             legal('Cette commission s’applique uniquement après validation des règles de paiement : qui paie, à quel moment et sur quelle base. Elle n’est pas active actuellement.')) +
           box('Points en attente', '<ul class="small"><li>Les paiements en ligne ne sont pas encore activés.</li>' +
             '<li>Les tarifs de publicité et de popularité sont à définir.</li></ul>');
@@ -338,7 +334,7 @@
           ['Puis-je écrire à un autre membre ?', 'Non. Les messages privés sont réservés à l’Administrateur général. Il n’existe pas de messagerie directe entre membres.'],
           ['Qu’est-ce qu’un Carrefour ?', 'Un groupe de cotisations mutuelles versées à tour de rôle, inspiré de la tontine. Il est distinct du financement.'],
           ['DarajaPlus garde-t-il l’argent des Carrefours ?', 'Non, par défaut. Cette fonction ne sera activée qu’après validation du cadre juridique et du prestataire.'],
-          ['Combien coûte la commission ?', '10 % du montant concerné en cas de financement obtenu : 7 % pour DarajaPlus, 3 % pour l’Hôte. L’Agent aura une part sur les personnes qu’il parraine, prise sur celle de DarajaPlus ; son taux reste à préciser. Son application attend la validation des règles de paiement.'],
+          ['Combien coûte la commission ?', 'Aucune commission n’est appliquée actuellement. Si elle l’est un jour, ce sera uniquement lorsqu’un financement est obtenu, et son taux sera communiqué aux personnes concernées avant toute application.'],
           ['Mes données sont-elles protégées ?', 'Nous ne collectons que ce qui est nécessaire. Vous pouvez demander la correction de vos données. Les durées de conservation restent à valider juridiquement.'],
           ['Quel est le rôle de l’Administrateur général ?', 'Il valide les comptes et les demandes de mise en relation, décide des annonces et supervise la plateforme. Ses décisions sensibles sont journalisées.'],
           ['Je ne trouve pas ma réponse.', 'Écrivez-nous depuis la page Contact.']
