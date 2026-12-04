@@ -1,4 +1,4 @@
-/* Mise en page des espaces privés : affichage téléphone (barre d'onglets en haut, panneau Menu) et affichage
+/* Mise en page des espaces privés : affichage téléphone (barre du bas, panneau Menu) et affichage
    ordinateur (menu latéral fixe). Données simulées : aucun appel réel à Supabase.
    Pour chaque rôle, vérifie : éléments affichés ou cachés selon la largeur, absence de défilement
    horizontal, panneau Menu complet, contenu centré et grille des accès rapides sur ordinateur.
@@ -63,7 +63,7 @@ async function openPage(context, hash) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(BASE + hash);
-  await page.waitForSelector('#view .page-head, #view .card, #view .empty, #view .alert, #view .public-view', { timeout: 15000 });
+  await page.waitForSelector('#view .page-head, #view .card, #view .empty, #view .alert, #view .home-hero', { timeout: 15000 });
   await page.waitForTimeout(300);
   return { page: page, errors: errors };
 }
@@ -87,23 +87,21 @@ async function scenarioPhone(browser, r) {
   const context = await openContext(browser, r.role, PHONE);
   const { page, errors } = await openPage(context, r.home);
   const tag = r.role + ' téléphone';
-  check(tag + ' : barre d’onglets affichée', await visible(page, '.tabbar'));
+  check(tag + ' : barre du bas affichée', await visible(page, '.tabbar'));
   const bar = await page.evaluate(() => {
     const t = document.querySelector('.tabbar').getBoundingClientRect();
-    const v = document.querySelector('#view').getBoundingClientRect();
-    return { tabTop: t.top, tabBottom: t.bottom, viewTop: v.top, inTopbar: !!document.querySelector('#topbar .tabbar') };
+    return { top: t.top, bottom: t.bottom, fixed: getComputedStyle(document.querySelector('.tabbar')).position === 'fixed', vh: window.innerHeight };
   });
-  check(tag + ' : barre d’onglets en haut de l’écran, au-dessus du contenu',
-    bar.inTopbar && bar.tabTop < 120 && bar.viewTop >= bar.tabBottom - 1,
-    'haut ' + Math.round(bar.tabTop) + ' px, contenu à ' + Math.round(bar.viewTop) + ' px');
+  check(tag + ' : barre fixée au bas de l’écran', bar.fixed && Math.abs(bar.bottom - bar.vh) <= 1 && bar.top > bar.vh / 2,
+    'bas ' + Math.round(bar.bottom) + ' px sur ' + bar.vh + ' px');
   await page.evaluate(() => window.scrollTo(0, 400));
   await page.waitForTimeout(100);
-  const scrolled = await page.evaluate(() => ({ y: window.scrollY, top: document.querySelector('.tabbar').getBoundingClientRect().top }));
-  check(tag + ' : la barre reste visible en défilant', scrolled.top < 120, 'défilement ' + Math.round(scrolled.y) + ' px');
+  const scrolled = await page.evaluate(() => ({ y: window.scrollY, bottom: document.querySelector('.tabbar').getBoundingClientRect().bottom, vh: window.innerHeight }));
+  check(tag + ' : la barre reste visible en défilant', Math.abs(scrolled.bottom - scrolled.vh) <= 1, 'défilement ' + Math.round(scrolled.y) + ' px');
   await page.evaluate(() => window.scrollTo(0, 0));
   check(tag + ' : menu latéral caché', !(await visible(page, '.sidebar')));
   const tabCount = await page.locator('.tabbar > *').count();
-  check(tag + ' : 5 boutons dans la barre du bas', tabCount === 5, tabCount + ' bouton(s)');
+  check(tag + ' : 4 boutons dans la barre du bas', tabCount === 4, tabCount + ' bouton(s)');
   const overflow = await horizontalOverflow(page);
   check(tag + ' : pas de défilement horizontal', overflow <= 1, 'débordement ' + overflow + ' px');
 
@@ -142,16 +140,63 @@ async function scenarioDesktop(browser, r) {
   await context.close();
 }
 
-/* Les pages publiques (accueil) ne reçoivent ni barre du bas ni menu privé. */
+/* Pages publiques : l’accueil reprend la maquette (bandeau vert, recherche, 3 services, barre du bas à 4 boutons). */
 async function scenarioPublicPhone(browser) {
   const context = await browser.newContext({ viewport: PHONE });
   await context.route(SB + '/**', (route) => route.fulfill({ status: 200, headers: CORS, contentType: 'application/json', body: '[]' }));
   const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(BASE + '#/');
-  await page.waitForSelector('#view', { timeout: 15000 });
+  await page.waitForSelector('#view .home-hero', { timeout: 15000 });
   await page.waitForTimeout(300);
-  check('accueil public téléphone : pas de barre du bas', (await page.locator('.tabbar').count()) === 0);
-  check('accueil public téléphone : pas de défilement horizontal', (await horizontalOverflow(page)) <= 1);
+  const tag = 'accueil public téléphone';
+  check(tag + ' : barre du bas à 4 boutons', (await page.locator('.tabbar > *').count()) === 4);
+  check(tag + ' : barre fixée en bas', await page.evaluate(() => { const t = document.querySelector('.tabbar').getBoundingClientRect(); return t.bottom <= window.innerHeight + 1 && t.bottom >= window.innerHeight - 1; }));
+  check(tag + ' : 3 cartes de services', (await page.locator('.svc-grid .svc').count()) === 3);
+  check(tag + ' : pas de « Ma progression » pour un visiteur', (await page.locator('.prog-card').count()) === 0);
+  check(tag + ' : bouton d’inscription', (await page.locator('.cta-pill[href="#/inscription"]').count()) === 1);
+  check(tag + ' : pas de défilement horizontal', (await horizontalOverflow(page)) <= 1, 'débordement ' + (await horizontalOverflow(page)) + ' px');
+  /* Recherche : sans accent, tous les mots doivent correspondre. */
+  await page.fill('#home-q', 'financement');
+  check(tag + ' : la recherche « financement » propose la page Financements', (await page.locator('.search-results a[href="#/financements"]').count()) === 1);
+  await page.fill('#home-q', 'beneficiaires');
+  check(tag + ' : la recherche ignore les accents', (await page.locator('.search-results a[href="#/beneficiaires"]').count()) === 1);
+  await page.fill('#home-q', 'zzzzqq');
+  check(tag + ' : message si aucun résultat', (await page.locator('.search-none').count()) === 1);
+  await page.fill('#home-q', '');
+  check(tag + ' : effacer la recherche vide les résultats', (await page.locator('#search-out').innerText()).trim() === '');
+  await page.screenshot({ path: path.join(OUT, 'accueil-public-telephone.png'), fullPage: true });
+  check(tag + ' : aucune erreur JavaScript', errors.length === 0, errors.join(' | '));
+
+  /* Pages « Financements » et « Réseau » : bandeau vert avec retour à l’accueil. */
+  for (const r of [['#/financements', 'Accéder aux financements'], ['#/reseau', 'Rejoindre notre réseau']]) {
+    await page.goto(BASE + r[0]);
+    await page.waitForSelector('#view .page-head', { timeout: 15000 });
+    check(r[0] + ' : titre', (await page.locator('#view h1').innerText()).trim() === r[1]);
+    check(r[0] + ' : bouton retour vers l’accueil', (await page.locator('#view .back-btn[href="#/"]').count()) === 1);
+    check(r[0] + ' : barre du bas présente', (await page.locator('.tabbar > *').count()) === 4);
+    check(r[0] + ' : pas de défilement horizontal', (await horizontalOverflow(page)) <= 1);
+  }
+  await page.goto(BASE + '#/reseau');
+  await page.waitForSelector('#view .who-card', { timeout: 15000 });
+  check('#/reseau : inscription bénéficiaire et partenaire',
+    (await page.locator('.who-card[href="#/inscription?role=beneficiary"]').count()) === 1 && (await page.locator('.who-card[href="#/inscription?role=partner"]').count()) === 1);
+  check('#/reseau : adresse de contact en lien mailto', (await page.locator('.contact-card a[href^="mailto:"]').count()) === 1);
+  await context.close();
+}
+
+/* Visiteur connecté : l’accueil affiche « Ma progression » et le bouton vers son espace. */
+async function scenarioHomeLoggedIn(browser) {
+  const context = await openContext(browser, 'beneficiary', PHONE);
+  const { page, errors } = await openPage(context, '#/');
+  await page.waitForSelector('#view .home-hero', { timeout: 15000 });
+  const tag = 'accueil connecté';
+  check(tag + ' : « Ma progression » affichée', (await page.locator('.prog-card').count()) === 1);
+  const pct = await page.locator('.prog-card .progress').getAttribute('aria-valuenow');
+  check(tag + ' : pourcentage entre 0 et 100', Number(pct) >= 0 && Number(pct) <= 100, pct + ' %');
+  check(tag + ' : bouton vers l’espace du rôle', (await page.locator('.cta-pill[href="#/espace"]').count()) === 1);
+  check(tag + ' : aucune erreur JavaScript', errors.length === 0, errors.join(' | '));
   await context.close();
 }
 
@@ -164,6 +209,7 @@ async function scenarioPublicPhone(browser) {
       await scenarioDesktop(browser, r);
     }
     await scenarioPublicPhone(browser);
+    await scenarioHomeLoggedIn(browser);
   } finally {
     await browser.close();
   }

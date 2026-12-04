@@ -373,34 +373,54 @@
   ]);
 
   /* ---------- Shells et navigation ---------- */
-  /* Icônes de la barre du bas : dessins en ligne (pas d'image à charger, couleur du texte reprise automatiquement). */
+  /* Icônes : dessins en ligne (pas d'image à charger, couleur du texte reprise automatiquement). */
   var ICONS = {
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/>',
+    bars: '<path d="M6 9v9"/><path d="M12 5v13"/><path d="M18 11v7"/>',
+    deal: '<path d="M3 12l5-5 4 3 4-3 5 5-9 7z"/>',
+    gear: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
     users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M18 14.8c1.9.6 3 2.2 3 5.2"/>',
     folder: '<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.5h8.5A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>',
     bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2H4.5z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
     user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20.5c0-3.8 3.4-6.2 7.5-6.2s7.5 2.4 7.5 6.2"/>',
-    menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>'
+    menu: '<path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/>',
+    store: '<path d="M4 9l1.5-4.5h13L20 9"/><path d="M4 9c0 1.7 1.3 2.5 2.7 2.5S9.3 10.7 9.3 9c0 1.7 1.3 2.5 2.7 2.5s2.7-.8 2.7-2.5c0 1.7 1.3 2.5 2.7 2.5S20 10.7 20 9"/><path d="M5 11.5V19h14v-7.5"/><path d="M10 19v-4.5h4V19"/>',
+    chart: '<path d="M4 20v-6M9 20v-9M14 20v-7M19 20V9"/><path d="M4 9l5-4 4 3 6-5"/><path d="M15 3h4v4"/>',
+    people: '<circle cx="12" cy="8" r="3"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M6.5 19c0-3 2.4-5 5.5-5s5.5 2 5.5 5"/><path d="M2 18c0-2.2 1.5-3.6 3.5-3.9M22 18c0-2.2-1.5-3.6-3.5-3.9"/>',
+    rocket: '<path d="M14 4c3-1 5.5-1 6 0 .5.5.2 3-1 6l-5 5-4-4z"/><path d="M10 11l-4 1-2 3 4 .5M13 14l-1 4-3 2-.5-4"/><circle cx="15.5" cy="8.5" r="1.3"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    next: '<path d="M9 5l7 7-7 7"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'
   };
-  function icon(name) {
-    return '<svg class="svg-ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+  function icon(name, size, weight) {
+    size = size || 22;
+    return '<svg class="svg-ico" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="' + (weight || 1.8) + '" ' +
       'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>';
   }
+  DP.icon = icon;
 
-  function publicTopbar() {
-    return '<div class="topbar-inner"><a class="brand" href="#/" aria-label="DarajaPlus, accueil">' +
-      '<img src="assets/logo-daraja.png" alt="" class="logo" width="40" height="40"><span>DarajaPlus</span></a>' +
+  /* Nom et devise : « Daraja » en vert, « Plus » en or. */
+  function brandHtml() {
+    return '<img src="assets/logo-daraja.png" alt="" class="logo" width="48" height="48">' +
+      '<span class="brand-txt"><span class="brand-name">Daraja<b>Plus</b></span>' +
+      '<span class="brand-tag">Le pont entre vos rêves et leur réalisation</span></span>';
+  }
+
+  function publicTopbar(inner) {
+    var space = DP.api.uid ? DP.app.homeFor(DP.app.profile && DP.app.profile.role) : '';
+    return '<div class="topbar-inner"><a class="brand" href="#/" aria-label="DarajaPlus, accueil">' + brandHtml() + '</a>' +
       '<nav class="topnav" aria-label="Navigation principale">' +
       publicNav.map(function (n) { return '<a href="' + n[1] + '">' + esc(n[0]) + '</a>'; }).join('') + '</nav>' +
       '<div class="topbar-actions">' +
-      (DP.api.uid ? '<a class="btn btn-primary btn-sm" href="' + esc(DP.app.homeFor(DP.app.profile && DP.app.profile.role)) + '">Mon espace</a>' :
+      (DP.api.uid ? '<a class="btn btn-primary btn-sm" href="' + esc(space) + '">Mon espace</a>' :
         '<a class="btn btn-outline btn-sm" href="#/connexion">Connexion</a> <a class="btn btn-primary btn-sm btn-signup" href="#/inscription">Inscription</a>') +
+      '<a class="round-btn" href="' + (DP.api.uid ? esc(space) : '#/connexion') + '" aria-label="' + (DP.api.uid ? 'Mon espace' : 'Connexion') + '">' + icon('user') + '</a>' +
       '</div></div>';
   }
 
   function privateTopbar(profile, unread) {
-    return '<div class="topbar-inner is-private"><a class="brand" href="' + esc(DP.app.homeFor(profile.role)) + '" aria-label="DarajaPlus, mon espace">' +
-      '<img src="assets/logo-daraja.png" alt="" class="logo" width="40" height="40"><span>DarajaPlus</span></a>' +
+    return '<div class="topbar-inner is-private"><a class="brand" href="' + esc(DP.app.homeFor(profile.role)) + '" aria-label="DarajaPlus, mon espace">' + brandHtml() + '</a>' +
       '<div class="topbar-actions">' +
       '<span class="who"><strong>' + esc(DP.app.displayName(profile)) + '</strong><span class="muted small">' +
       esc(DP.labels.role[profile.role]) + (profile.category ? ' · ' + esc(DP.labels.category[profile.category]) : '') + '</span></span>' +
@@ -425,27 +445,45 @@
       '</div><nav class="side-nav">' + navLinks(profile, unread) + '</nav></aside>';
   }
 
-  /* Barre du bas (téléphone) : accueil, liste principale du rôle, notifications, compte, puis Menu complet. */
+  /* Barre du bas (téléphone), espaces privés : accueil du rôle, liste principale, Menu complet, Mon compte.
+     Les notifications restent accessibles par la cloche de la barre du haut. */
   var tabs = {
-    admin: [['Accueil', '#/admin', 'home'], ['Comptes', '#/admin/comptes', 'users']],
-    host: [['Zone', '#/hote', 'home'], ['Agents', '#/hote/agents', 'users']],
-    agent: [['Accueil', '#/agent', 'home'], ['Bénéficiaires', '#/agent/beneficiaires', 'users']],
-    beneficiary: [['Accueil', '#/espace', 'home'], ['Dossiers', '#/espace/dossiers', 'folder']],
-    partner: [['Accueil', '#/partenaire', 'home'], ['Dossiers', '#/partenaire/dossiers', 'folder']]
+    admin: [['Accueil', '#/admin', 'home'], ['Comptes', '#/admin/comptes', 'bars']],
+    host: [['Zone', '#/hote', 'home'], ['Agents', '#/hote/agents', 'bars']],
+    agent: [['Accueil', '#/agent', 'home'], ['Bénéficiaires', '#/agent/beneficiaires', 'bars']],
+    beneficiary: [['Accueil', '#/espace', 'home'], ['Dossiers', '#/espace/dossiers', 'bars']],
+    partner: [['Accueil', '#/partenaire', 'home'], ['Dossiers', '#/partenaire/dossiers', 'bars']]
   };
 
-  function tabbarHtml(profile, unread) {
+  function isActive(cur, href) {
+    return cur === href || (href.split('/').length > 2 && cur.indexOf(href + '/') === 0);
+  }
+  function tabLink(t, cur) {
+    return '<a href="' + t[1] + '"' + (isActive(cur, t[1]) ? ' aria-current="page"' : '') + '><span class="ico" aria-hidden="true">' + icon(t[2], 26) +
+      '</span><span class="lbl">' + esc(t[0]) + '</span></a>';
+  }
+  function menuButton(label, ico) {
+    return '<button type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu-sheet"><span class="ico" aria-hidden="true">' + icon(ico, 26) + '</span>' +
+      '<span class="lbl">' + esc(label) + '</span></button>';
+  }
+
+  function tabbarHtml(profile) {
     var cur = location.hash.split('?')[0];
-    var list = (tabs[profile.role] || tabs.beneficiary).concat([['Notifications', '#/notifications', 'bell'], ['Mon compte', '#/mon-compte', 'user']]);
-    var links = list.map(function (t) {
-      var active = cur === t[1] || (t[1].split('/').length > 2 && cur.indexOf(t[1] + '/') === 0);
-      var count = t[1] === '#/notifications' && unread ? '<span class="count">' + (unread > 99 ? '99+' : unread) + '</span>' : '';
-      return '<a href="' + t[1] + '"' + (active ? ' aria-current="page"' : '') + '><span class="ico" aria-hidden="true">' + icon(t[2]) +
-        '</span><span class="lbl">' + esc(t[0]) + '</span>' + count + '</a>';
-    }).join('');
-    return '<nav class="tabbar" aria-label="Navigation rapide">' + links +
-      '<button type="button" data-menu-open aria-haspopup="dialog" aria-controls="menu-sheet"><span class="ico" aria-hidden="true">' + icon('menu') + '</span>' +
-      '<span class="lbl">Menu</span></button></nav>';
+    var list = tabs[profile.role] || tabs.beneficiary;
+    return '<nav class="tabbar" aria-label="Navigation rapide">' + tabLink(list[0], cur) + tabLink(list[1], cur) + menuButton('Menu', 'menu') +
+      tabLink(['Paramètres', '#/mon-compte', 'gear'], cur) + '</nav>';
+  }
+
+  /* Barre du bas des pages publiques : Accueil, Mes activités (accès aux financements), Partenaires, Paramètres (menu). */
+  function publicTabbarHtml() {
+    var cur = location.hash.split('?')[0] || '#/';
+    if (cur === '') cur = '#/';
+    function link(label, href, ico, also) {
+      var on = cur === href || (also || []).indexOf(cur) !== -1;
+      return '<a href="' + href + '"' + (on ? ' aria-current="page"' : '') + '><span class="ico" aria-hidden="true">' + icon(ico, 26) + '</span><span class="lbl">' + esc(label) + '</span></a>';
+    }
+    return '<nav class="tabbar" aria-label="Navigation rapide">' + link('Accueil', '#/', 'home') + link('Mes activités', '#/financements', 'bars') +
+      link('Partenaires', '#/reseau', 'deal', ['#/partenaires']) + menuButton('Paramètres', 'gear') + '</nav>';
   }
 
   /* Panneau Menu (téléphone) : tous les liens du rôle, avec la déconnexion. */
@@ -458,6 +496,23 @@
       '</div></div>';
   }
 
+  /* Panneau « Paramètres » des pages publiques : toutes les rubriques d'information, la connexion et l'installation. */
+  var publicMore = [
+    ['Fonctionnement', '#/fonctionnement'], ['Bénéficiaires', '#/beneficiaires'], ['Partenaires', '#/partenaires'], ['Carrefours', '#/carrefours'],
+    ['Tarifs et visibilité', '#/tarifs'], ['Questions fréquentes', '#/faq'], ['Contact', '#/contact'], ['À propos', '#/a-propos'],
+    ['Mentions légales', '#/mentions']
+  ];
+  function publicSheetHtml() {
+    var links = publicMore.map(function (m) { return '<a href="' + m[1] + '">' + esc(m[0]) + '</a>'; }).join('');
+    var space = DP.api.uid ? '<a class="btn btn-primary btn-block" href="' + esc(DP.app.homeFor(DP.app.profile && DP.app.profile.role)) + '">Mon espace</a>' :
+      '<a class="btn btn-primary btn-block" href="#/inscription">S’inscrire gratuitement</a><a class="btn btn-outline btn-block" href="#/connexion">Connexion</a>';
+    return '<div class="sheet-backdrop" id="menu-sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">' +
+      '<div class="sheet-head"><h2 id="menu-title">Paramètres</h2><button type="button" class="btn btn-ghost btn-sm" data-menu-close>Fermer</button></div>' +
+      '<nav class="sheet-nav" aria-label="Rubriques d’information">' + links + '</nav>' +
+      '<div class="sheet-foot">' + space + '<button type="button" class="btn btn-ghost btn-block" data-install>Installer DarajaPlus sur mon téléphone</button></div>' +
+      '</div></div>';
+  }
+
   function showMenu(open) {
     var s = document.getElementById('menu-sheet');
     if (!s) return;
@@ -467,12 +522,20 @@
 
   function footerHtml() {
     return '<footer class="site-footer"><div class="footer-inner">' +
-      '<div class="footer-brand"><img src="assets/logo-daraja.png" alt="" class="logo" width="38" height="38"><span>DarajaPlus</span></div>' +
+      '<div class="footer-brand"><img src="assets/logo-daraja.png" alt="" class="logo" width="38" height="38"><span>Daraja<b>Plus</b></span></div>' +
       '<p class="footer-text">DarajaPlus facilite la mise en relation. Il ne garantit aucun financement : le partenaire reste seul décideur.</p>' +
       '<nav aria-label="Pied de page"><a href="#/mentions">Mentions légales</a> <a href="#/mentions">Confidentialité</a> ' +
       '<a href="#/a-propos">À propos</a> <a href="#/contact">Contact</a></nav>' +
       '<div class="btn-row"><button type="button" class="btn btn-outline btn-sm" data-install>Installer DarajaPlus sur mon téléphone</button></div>' +
       '<div class="small muted">Inscription gratuite pour les bénéficiaires et les partenaires. République démocratique du Congo.</div></div></footer>';
+  }
+
+  /* Pages publiques : barre du haut, contenu, pied de page, barre du bas et panneau « Paramètres ». */
+  function mountPublic(topbar, app, inner) {
+    topbar.className = 'topbar' + (inner ? ' is-inner' : '');
+    topbar.innerHTML = publicTopbar();
+    app.innerHTML = '<section class="view public-view" id="view" tabindex="-1"></section>' + footerHtml() + publicTabbarHtml() + publicSheetHtml();
+    document.body.classList.add('has-tabbar');
   }
 
   async function navigate() {
@@ -493,8 +556,7 @@
     }
 
     if (!found) {
-      topbar.innerHTML = publicTopbar();
-      app.innerHTML = '<section class="view public-view" id="view"></section>' + footerHtml();
+      mountPublic(topbar, app, false);
       document.getElementById('view').innerHTML = '<div class="empty big">Cette page n’existe pas. <a href="#/">Retour à l’accueil</a></div>';
       return;
     }
@@ -509,8 +571,7 @@
     if (!route.public) {
       if (!DP.api.uid) { location.hash = '#/connexion?next=' + encodeURIComponent(path); return; }
       if (!profile) {
-        topbar.innerHTML = publicTopbar();
-        app.innerHTML = '<section class="view public-view" id="view"></section>' + footerHtml();
+        mountPublic(topbar, app, false);
         document.getElementById('view').innerHTML = DP.ui.alert('warn', 'Profil introuvable pour ce compte. Contactez l’administrateur.') +
           '<button class="btn btn-outline" type="button" data-logout>Se déconnecter</button>';
         return;
@@ -530,13 +591,14 @@
     if (token !== navToken) return;
 
     if (priv) {
-      /* Téléphone : la barre d'onglets est placée dans l'en-tête collant, en haut de l'écran. */
-      topbar.innerHTML = privateTopbar(profile, unread) + tabbarHtml(profile, unread);
+      /* Téléphone : barre du haut (logo, cloche) et barre du bas fixe ; ordinateur : menu latéral. */
+      topbar.className = 'topbar';
+      topbar.innerHTML = privateTopbar(profile, unread);
       app.innerHTML = '<div class="shell">' + sideHtml(profile, unread) + '<section class="view" id="view" tabindex="-1"></section></div>' +
-        sheetHtml(profile, unread);
+        tabbarHtml(profile) + sheetHtml(profile, unread);
+      document.body.classList.add('has-tabbar');
     } else {
-      topbar.innerHTML = publicTopbar();
-      app.innerHTML = '<section class="view public-view" id="view" tabindex="-1"></section>' + footerHtml();
+      mountPublic(topbar, app, path !== '/');
     }
 
     var view = document.getElementById('view');
@@ -545,6 +607,7 @@
     } catch (e) {
       if (token === navToken) view.innerHTML = DP.ui.errorBox(e);
     }
+    if (token === navToken && !priv && path !== '/') topbar.classList.toggle('is-inner', !!view.querySelector(':scope > .page-head'));
     if (token === navToken && priv) await validationBanner(view, token);
     if (token === navToken) window.scrollTo(0, 0);
   }
