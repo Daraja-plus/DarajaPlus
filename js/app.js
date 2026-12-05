@@ -311,7 +311,7 @@
             DP.ui.field({ name: 'prenom', label: 'Prénom', value: p.prenom, required: true }) +
             DP.ui.field({ name: 'phone', label: 'Téléphone', value: p.phone, placeholder: '+243…', hint: 'Facultatif sauf indication contraire.' }) +
             '<div class="form-actions"><button class="btn btn-primary" type="submit">Enregistrer</button></div></form>' +
-            '<p class="small muted">Rôle : ' + esc(DP.labels.role[p.role]) +
+            '<p class="small muted role-chip">Rôle : ' + DP.ui.roleChip(p.role, p.category, 22) +
             (p.code ? ' · Identifiant : ' + esc(p.code) : '') + '</p>') +
           DP.ui.card('Localisation (obligatoire)', '<form class="form" id="f-loc" novalidate>' +
             DP.ui.field({ name: 'province', label: 'Province', type: 'select', options: DP.geo.provinceOptions, value: p.province, placeholder: 'Choisissez votre province…', required: true }) +
@@ -423,8 +423,9 @@
   function privateTopbar(profile, unread) {
     return '<div class="topbar-inner is-private"><a class="brand" href="' + esc(DP.app.homeFor(profile.role)) + '" aria-label="DarajaPlus, mon espace">' + brandHtml() + '</a>' +
       '<div class="topbar-actions">' +
+      '<span class="who-role">' + DP.ui.ico(DP.ui.roleIcoName(profile.role, profile.category), 34, '', 'who-role-ico') +
       '<span class="who"><strong>' + esc(DP.app.displayName(profile)) + '</strong><span class="muted small">' +
-      esc(DP.labels.role[profile.role]) + (profile.category ? ' · ' + esc(DP.labels.category[profile.category]) : '') + '</span></span>' +
+      esc(DP.labels.role[profile.role]) + (profile.category ? ' · ' + esc(DP.labels.category[profile.category]) : '') + '</span></span></span>' +
       '<a class="icon-btn" href="#/notifications" aria-label="Notifications (' + unread + ' non lues)">' + icon('bell') +
       (unread ? '<span class="count">' + (unread > 99 ? '99+' : unread) + '</span>' : '') + '</a>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-logout>Déconnexion</button>' +
@@ -442,7 +443,7 @@
   }
 
   function sideHtml(profile, unread) {
-    return '<aside class="sidebar" aria-label="Menu de l’espace"><div class="side-role">' + esc(DP.labels.role[profile.role]) +
+    return '<aside class="sidebar" aria-label="Menu de l’espace"><div class="side-role role-chip">' + DP.ui.roleChip(profile.role, profile.category, 28) +
       '</div><nav class="side-nav">' + navLinks(profile, unread) + '</nav></aside>';
   }
 
@@ -490,7 +491,7 @@
   /* Panneau Menu (téléphone) : tous les liens du rôle, avec la déconnexion. */
   function sheetHtml(profile, unread) {
     return '<div class="sheet-backdrop" id="menu-sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">' +
-      '<div class="sheet-head"><h2 id="menu-title">Menu · ' + esc(DP.labels.role[profile.role]) + '</h2>' +
+      '<div class="sheet-head"><h2 id="menu-title" class="role-chip">' + DP.ui.ico(DP.ui.roleIcoName(profile.role, profile.category), 30) + '<span>Menu · ' + esc(DP.labels.role[profile.role]) + '</span></h2>' +
       '<button type="button" class="btn btn-ghost btn-sm" data-menu-close>Fermer</button></div>' +
       '<nav class="sheet-nav" aria-label="Menu de l’espace">' + navLinks(profile, unread) + '</nav>' +
       '<div class="sheet-foot"><button type="button" class="btn btn-outline btn-block" data-logout>Déconnexion</button></div>' +

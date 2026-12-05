@@ -88,7 +88,7 @@
     if (!etabs.length) return '';
     return ui.card('Mon établissement', etabs.map(function (e) {
       return '<div class="etab-row">' +
-        '<p><strong>Code : ' + esc(e.code) + '</strong><br><span class="small muted">R' + esc(e.rue) + ' · ' + esc(catLabel(e.categorie)) + ' · place ' + esc(e.place) + '</span></p>' +
+        '<p class="cell-ico etab-code">' + ui.ico('mpme', 40) + '<span><strong>Code : ' + esc(e.code) + '</strong><br><span class="small muted">R' + esc(e.rue) + ' · ' + esc(catLabel(e.categorie)) + ' · place ' + esc(e.place) + '</span></span></p>' +
         '<form class="form" data-etab-form="' + esc(e.code) + '">' +
         '<div class="field field-full"><label class="field-label" for="etab-' + esc(e.code) + '">Nom de votre établissement (2 à 120 caractères)</label>' +
         '<input class="input" id="etab-' + esc(e.code) + '" maxlength="120" value="' + esc(e.nom || '') + '"></div>' +
@@ -179,7 +179,7 @@
     var activite = ui.card('Votre activité', '<p class="small muted">Présentez votre entreprise ou votre activité : nom, secteur, description, produits et services. Elle apparaît ensuite dans votre profil.</p>' +
       '<div class="btn-row"><a class="btn btn-blue" href="#/espace/entreprises">Présenter mon activité</a></div>');
 
-    el.innerHTML = ui.header('Bonjour ' + (b.prenom || '') + ' !', statusText) + step + presentation + activite + etablissementCard(etabs) + (besoins ? besoinsCard(etabs, besoins) : '') +
+    el.innerHTML = ui.header('Bonjour ' + (b.prenom || '') + ' !', statusText, '', ui.roleIcoName('beneficiary', b.category)) + step + presentation + activite + etablissementCard(etabs) + (besoins ? besoinsCard(etabs, besoins) : '') +
       ui.card(null, '<dl class="kv">' +
         '<dt>Identifiant</dt><dd><strong>' + esc(pr.identifiant || '—') + '</strong></dd>' +
         '<dt>Code</dt><dd>' + esc(b.code || 'Attribué quand votre catégorie est acceptée') + '</dd>' +
@@ -292,7 +292,7 @@
     var b = await myBen();
     if (!b) return noBen(el, 'Ma catégorie');
     var cs = await DP.api.rpc('beneficiary_category_state', {});
-    var head = ui.header('Ma catégorie', 'Choisissez la catégorie qui correspond à votre activité. Votre Agent valide votre choix, puis vous propose une place.');
+    var head = ui.header('Ma catégorie', 'Choisissez la catégorie qui correspond à votre activité. Votre Agent valide votre choix, puis vous propose une place.', '', cs.status === 'active' ? cs.category : '');
 
     if (cs.status === 'active') {
       var c = DP.categories[cs.category];

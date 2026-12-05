@@ -321,7 +321,7 @@
         '<p class="small muted">Le message arrive dans les notifications de chaque compte actif, avec une alerte sur téléphone si elle est activée. Votre compte n’est pas inclus.</p>') : '') +
       ui.card(null, ui.table([
         { label: 'Nom', render: function (p) { return '<strong>' + esc(pname(p)) + '</strong>' + (p.identifiant ? ' <span class="small muted">' + esc(p.identifiant) + '</span>' : '') + (p.code ? '<div class="small muted">' + esc(p.code) + '</div>' : ''); } },
-        { label: 'Rôle', render: function (p) { return esc(DP.labels.role[p.role] || p.role); } },
+        { label: 'Rôle', render: function (p) { return '<span class="cell-ico">' + ui.roleChip(p.role, p.category, 22) + '</span>'; } },
         { label: 'E-mail', render: function (p) { return esc(p.email || '—'); } },
         { label: 'Téléphone', render: function (p) { return esc(p.phone || '—'); } },
         { label: 'Inscrit le', render: function (p) { return ui.date(p.created_at); } },
@@ -1102,7 +1102,7 @@
         { label: 'Utilisateur', render: function (t) {
           var p = people[t.id];
           return '<strong>' + esc(pname(p)) + '</strong>' + (t.unread ? ' <span class="count">' + t.unread + '</span>' : '') +
-            '<div class="small muted">' + esc(p ? DP.labels.role[p.role] : '') + '</div>';
+            '<div class="small muted cell-ico">' + (p ? ui.roleChip(p.role, p.category, 20) : '') + '</div>';
         } },
         { label: 'Dernier message', render: function (t) { return esc(short(t.last.body, 100)) + '<div class="small muted">' + ui.dateTime(t.last.created_at) + '</div>'; } },
         { label: 'Action', cls: 'actions', render: function (t) { return '<a class="btn btn-sm btn-outline" href="#/admin/messages/' + esc(t.id) + '">Ouvrir</a>'; } }
@@ -1166,8 +1166,8 @@
     el.innerHTML = ui.header('Territoires', 'Cité d’entreprise : 5 zones, 10 quartiers par zone, 100 établissements par quartier.') +
       ui.alert('warn', '<strong>À finaliser :</strong> répartition des 26 provinces de la RDC entre les cinq Hôtes.') +
       ui.card(null, ui.table([
-        { label: 'Zone', render: function (r) { return '<strong>' + esc(r.zone.name) + '</strong>'; } },
-        { label: 'Hôte', render: function (r) { return r.host ? esc(pname(r.host)) + ' <span class="badge badge-muted">' + esc(DP.labels.status[r.host.status] || '') + '</span>' : '<span class="muted">Aucun</span>'; } },
+        { label: 'Zone', render: function (r) { return '<span class="cell-ico">' + ui.ico('zone', 24) + '<strong>' + esc(r.zone.name) + '</strong></span>'; } },
+        { label: 'Hôte', render: function (r) { return r.host ? '<span class="cell-ico">' + ui.ico('hote', 24) + esc(pname(r.host)) + '</span>' + ' <span class="badge badge-muted">' + esc(DP.labels.status[r.host.status] || '') + '</span>' : '<span class="muted">Aucun</span>'; } },
         { label: 'Agents', cls: 'num', render: function (r) { return r.agents + ' / 50 (total)'; } },
         { label: 'Bénéficiaires', cls: 'num', render: function (r) { return r.benefs; } },
         { label: 'Quartiers', render: function (r) { return esc(r.quartiers.map(function (q) { return q.name; }).join(', ') || '—'); } }
@@ -1414,7 +1414,7 @@
     var nom = { label: 'Nom', render: function (p) { return '<strong>' + esc(pname(p)) + '</strong>' + (p.identifiant ? '<div class="small muted">' + esc(p.identifiant) + '</div>' : ''); } };
     var colonnes = vue === 'tous' ? [
       nom,
-      { label: 'Rôle', render: function (p) { return esc(DP.labels.role[p.role] || p.role); } },
+      { label: 'Rôle', render: function (p) { return '<span class="cell-ico">' + ui.roleChip(p.role, p.category, 22) + '</span>'; } },
       { label: 'Situation', render: function (p) { var s = situation(p); return s ? esc(s) : '<span class="badge badge-warn">En attente de catégorie</span>'; } },
       { label: 'Code', render: function (p) { return esc(p.code || (data.ficheOf[p.id] && data.ficheOf[p.id].code) || '—'); } },
       { label: 'Rattaché à', render: function (p) { return esc(rattachement(p)); } },

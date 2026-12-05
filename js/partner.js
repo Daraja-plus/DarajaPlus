@@ -87,7 +87,7 @@
     var published = offers.filter(function (o) { return o.status === 'published'; }).length;
     var prof = DP.app.profile || {};
 
-    el.innerHTML = DP.ui.header(p.legal_name || 'Espace partenaire', catLabel(p.category)) +
+    el.innerHTML = DP.ui.header(p.legal_name || 'Espace partenaire', catLabel(p.category), '', 'partenaire') +
       DP.ui.alert('info', esc(NOTICE) + ' L’inscription partenaire est gratuite.') +
       DP.ui.card('Votre compte', '<dl class="kv">' +
         '<dt>Statut</dt><dd>' + DP.ui.badge(prof.status) + '</dd>' +

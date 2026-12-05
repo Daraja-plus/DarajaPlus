@@ -90,14 +90,51 @@
     return '<span class="badge badge-' + (tones[status] || 'info') + '">' + esc(label) + '</span>';
   }
 
+  /* ---- Icônes de DarajaPlus (assets/icons) ----
+     Treize repères : Administrateur, Hôte, Partenaire, Agent, Ba, Bb, Bg, MPME, Cité, Zone, Quartier, Rue, Carrefour.
+     « ico » : version compacte et carrée, pour les listes, les titres et les menus ; le texte voisin dit toujours le nom.
+     « tile » : tuile complète avec son libellé, pour les légendes et les grands espaces. */
+  var ICO_NAMES = ['administrateur', 'hote', 'partenaire', 'agent', 'ba', 'bb', 'bg', 'mpme', 'cite', 'zone', 'quartier', 'rue', 'carrefour'];
+  var ROLE_ICO = { admin: 'administrateur', host: 'hote', agent: 'agent', partner: 'partenaire', beneficiary: 'mpme' };
+  function ico(name, size, label, cls) {
+    if (ICO_NAMES.indexOf(name) === -1) return '';
+    size = size || 24;
+    return '<img class="dp-ico' + (cls ? ' ' + cls : '') + '" src="assets/icons/' + name + '-sq.webp" width="' + size + '" height="' + size + '" ' +
+      (label ? 'alt="' + esc(label) + '"' : 'alt="" aria-hidden="true"') + ' decoding="async">';
+  }
+  function tile(name, width, label) {
+    if (ICO_NAMES.indexOf(name) === -1) return '';
+    width = width || 96;
+    return '<img class="dp-tile" src="assets/icons/' + name + '.webp" width="' + width + '" height="' + Math.round(width * 239 / 152) + '" ' +
+      'alt="' + esc(label || '') + '" loading="lazy" decoding="async">';
+  }
+  /* Icône d'un rôle ; un bénéficiaire catégorisé prend l'icône de sa catégorie (Ba, Bb ou Bg). */
+  function roleIcoName(role, category) {
+    if (role === 'beneficiary' && category && ICO_NAMES.indexOf(category) !== -1) return category;
+    return ROLE_ICO[role] || '';
+  }
+  function roleChip(role, category, size) {
+    var name = roleIcoName(role, category);
+    var label = DP.labels.role[role] || role || '—';
+    return (name ? ico(name, size || 22) + ' ' : '') + '<span>' + esc(label) + '</span>';
+  }
+
   function categoryBadge(cat) {
     if (!cat) return '<span class="muted">—</span>';
-    return '<span class="badge badge-cat cat-' + esc(cat) + '">' + esc(DP.labels.categoryShort[cat] || cat) + '</span>';
+    return '<span class="badge badge-cat cat-' + esc(cat) + '">' + ico(cat, 16) + esc(DP.labels.categoryShort[cat] || cat) + '</span>';
   }
 
   /* ---- Structures ---- */
-  function header(title, subtitle, actionsHtml) {
-    return '<div class="page-head"><div><h1>' + esc(title) + '</h1>' +
+  /* Icône d'un titre de page, quand le titre désigne l'un des treize repères (une icône passée en 4e argument l'emporte). */
+  var TITLE_ICO = {
+    'Hôtes et zones': 'hote', 'Tableau de zone': 'zone', 'Agents': 'agent', 'Mes Agents': 'agent', 'Mon espace Agent': 'agent',
+    'Partenaires': 'partenaire', 'Mon profil partenaire': 'partenaire',
+    'Carrefours': 'carrefour', 'Carrefours de ma zone': 'carrefour', 'Mes Carrefours': 'carrefour',
+    'Territoires': 'cite', 'Visiter la Cité 1 DarajaPlus': 'cite', 'Voir les autres établissements': 'mpme', 'Mes entreprises': 'mpme'
+  };
+  function header(title, subtitle, actionsHtml, iconName) {
+    var name = iconName === undefined ? TITLE_ICO[title] : iconName;
+    return '<div class="page-head"><div><h1>' + (name ? ico(name, 40, '', 'head-ico') : '') + esc(title) + '</h1>' +
       (subtitle ? '<p class="page-sub">' + esc(subtitle) + '</p>' : '') + '</div>' +
       (actionsHtml ? '<div class="page-actions">' + actionsHtml + '</div>' : '') + '</div>';
   }
@@ -247,6 +284,7 @@
   DP.ui = {
     esc: esc, money: money, date: date, dateTime: dateTime, errMsg: errMsg, duration: duration, usdOf: usdOf,
     badge: badge, categoryBadge: categoryBadge,
+    ico: ico, tile: tile, roleChip: roleChip, roleIcoName: roleIcoName,
     header: header, card: card, stat: stat, stats: stats, table: table, empty: empty,
     alert: alert, loading: loading, errorBox: errorBox,
     field: field, formData: formData, bindForm: bindForm,

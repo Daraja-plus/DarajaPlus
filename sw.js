@@ -2,7 +2,7 @@
    Objectif : l'application s'ouvre même avec une connexion faible ou coupée.
    Les données (Supabase et autres services externes) ne sont jamais mises en cache : elles restent en ligne. */
 
-const CACHE = 'daraja-app-v48';
+const CACHE = 'daraja-app-v49';
 /* Polices du design (Google Fonts) : copie à part, pour que le texte garde sa forme hors ligne. */
 const FONTS = 'daraja-fonts-v1';
 const SHELL = [
@@ -29,7 +29,12 @@ const SHELL = [
   'assets/logo-daraja.png',
   'assets/affiche-daraja-plus.webp',
   'assets/icon-192.png',
-  'assets/icon-512.png'
+  'assets/icon-512.png',
+  /* Icônes compactes (13 × ~3 Ko) : les tuiles complètes se mettent en cache à leur première visite. */
+  'assets/icons/administrateur-sq.webp', 'assets/icons/hote-sq.webp', 'assets/icons/partenaire-sq.webp', 'assets/icons/agent-sq.webp',
+  'assets/icons/ba-sq.webp', 'assets/icons/bb-sq.webp', 'assets/icons/bg-sq.webp', 'assets/icons/mpme-sq.webp',
+  'assets/icons/cite-sq.webp', 'assets/icons/zone-sq.webp', 'assets/icons/quartier-sq.webp', 'assets/icons/rue-sq.webp',
+  'assets/icons/carrefour-sq.webp'
 ];
 
 self.addEventListener('install', function (event) {

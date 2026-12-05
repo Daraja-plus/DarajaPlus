@@ -547,3 +547,30 @@ textarea.input { min-height: 96px; resize: vertical; }
 .new-block > summary { cursor: pointer; font-weight: 600; color: var(--green-text); min-height: 44px; display: flex; align-items: center; }
 .app { min-height: 60vh; }
 .thread-form { margin-top: .75rem; }
+
+/* ---------- Icônes de DarajaPlus : Administrateur, Hôte, Partenaire, Agent, Ba, Bb, Bg, MPME, Cité, Zone, Quartier, Rue, Carrefour ---------- */
+.dp-ico { display: inline-block; flex: none; vertical-align: middle; border-radius: 28%; }
+.dp-tile { display: block; height: auto; max-width: 100%; }
+.head-ico { width: 38px; height: 38px; margin-right: .6rem; vertical-align: -.55rem; box-shadow: 0 0 0 2px rgba(255, 255, 255, .92); }
+.badge-cat .dp-ico { width: 16px; height: 16px; margin: -2px .3rem -2px -.25rem; border-radius: 4px; vertical-align: middle; }
+.role-chip { display: inline-flex; align-items: center; gap: .45rem; }
+.side-role.role-chip, .who-role { display: flex; align-items: center; gap: .5rem; }
+.who-role .who-role-ico { width: 34px; height: 34px; }
+.sheet-head h2.role-chip { display: flex; }
+.who-card .dp-ico { width: 56px; height: 56px; }
+.who-card .who-ico { padding-top: 0; }
+.pillar-head { display: flex; align-items: center; gap: .6rem; margin-bottom: .3rem; }
+.pillar-head .dp-ico { width: 40px; height: 40px; }
+.cat-ico-row { display: flex; align-items: center; gap: .6rem; }
+.cat-ico-row .dp-ico { width: 44px; height: 44px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: .75rem; margin-top: .6rem; }
+.tiles figure { margin: 0; }
+.tiles .dp-tile { width: 100%; height: auto; filter: drop-shadow(0 4px 8px rgba(16, 35, 29, .2)); }
+.cite-zone > summary, .cite-quartier > summary { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .5rem; }
+.cite-zone > summary .dp-ico, .cite-quartier > summary .dp-ico { width: 26px; height: 26px; }
+.cite-cat { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .5rem; }
+.cite-cat .dp-ico.rue-ico { width: 24px; height: 24px; }
+.cell-ico { display: inline-flex; align-items: center; gap: .45rem; }
+.cell-ico .dp-ico { width: 24px; height: 24px; }
+@media (max-width: 860px) { .who-role { display: none; } }
+.etab-code .dp-ico { width: 40px; height: 40px; }

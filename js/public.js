@@ -6,8 +6,8 @@
   /* ---------- Outils de mise en page ---------- */
   /* Bandeau vert de titre avec le bouton « retour à l’accueil » de la maquette. */
   var BACK_LINK = '<a class="back-btn" href="#/" aria-label="Retour à l’accueil">' + DP.icon('back', 24, 2.2) + '</a>';
-  function head(title, sub) {
-    return DP.ui.header(title, sub || '').replace('<div class="page-head"><div>', '<div class="page-head"><div>' + BACK_LINK);
+  function head(title, sub, crumb, iconName) {
+    return DP.ui.header(title, sub || '', '', iconName || '').replace('<div class="page-head"><div>', '<div class="page-head"><div>' + BACK_LINK);
   }
   function box(title, html) {
     return '<section class="section"><h2>' + esc(title) + '</h2>' + html + '</section>';
@@ -41,6 +41,13 @@
     ['FAQ', '#/faq', 'Les questions les plus fréquentes.'],
     ['Contact', '#/contact', 'Écrire à l’administration de DarajaPlus.'],
     ['À propos', '#/a-propos', 'Mission, principes et réseau de terrain.']
+  ];
+
+  /* Les treize icônes, dans l'ordre de la planche : le nom est celui écrit sur la tuile. */
+  var REPERES = [
+    ['administrateur', 'Administrateur'], ['hote', 'Hôte'], ['partenaire', 'Partenaire'], ['agent', 'Agent'],
+    ['ba', 'Ba, bénéficiaire Alpha'], ['bb', 'Bb, bénéficiaire Bêta'], ['bg', 'Bg, bénéficiaire Gamma'], ['mpme', 'MPME'],
+    ['cite', 'Cité DarajaPlus'], ['zone', 'Zone'], ['quartier', 'Quartier'], ['rue', 'Rue'], ['carrefour', 'Carrefour']
   ];
 
   /* Recherche de l’accueil : une simple liste de pages (titre, adresse, phrase, mots utiles en plus). */
@@ -200,8 +207,8 @@
         el.innerHTML = head('Rejoindre notre réseau', 'Entrepreneurs, partenaires financiers et structures d’accompagnement : rejoignez DarajaPlus.') +
           '<div class="page-narrow">' +
             '<h2 class="sec-title">Qui peut nous rejoindre ?</h2>' +
-            '<a class="who-card who-yellow" href="#/inscription?role=beneficiary"><span class="who-ico">' + DP.icon('store', 32, 1.8) + '</span><span><strong>MPME et porteurs de projets</strong><span>Faites connaître votre activité et votre besoin de financement.</span></span></a>' +
-            '<a class="who-card" href="#/inscription?role=partner"><span class="who-ico">' + DP.icon('people', 32, 1.8) + '</span><span><strong>Partenaires financiers et d’accompagnement</strong><span>Banques, microfinance, investisseurs, incubateurs : repérez des projets adaptés.</span></span></a>' +
+            '<a class="who-card who-yellow" href="#/inscription?role=beneficiary"><span class="who-ico">' + DP.ui.ico('mpme', 56) + '</span><span><strong>MPME et porteurs de projets</strong><span>Faites connaître votre activité et votre besoin de financement.</span></span></a>' +
+            '<a class="who-card" href="#/inscription?role=partner"><span class="who-ico">' + DP.ui.ico('partenaire', 56) + '</span><span><strong>Partenaires financiers et d’accompagnement</strong><span>Banques, microfinance, investisseurs, incubateurs : repérez des projets adaptés.</span></span></a>' +
             '<h2 class="sec-title">Nous contacter</h2>' +
             '<div class="contact-card">' +
               (mail ? '<a href="mailto:' + esc(mail) + '">' + esc(mail) + '</a>' : '<a href="#/contact">Écrire à l’administration</a>') +
@@ -227,10 +234,14 @@
           ])) +
           box('Qui fait quoi ?',
             '<div class="pillars">' +
-              '<div class="pillar"><strong>Agent</strong><p class="small">Vous accompagne sur le terrain, prépare et complète votre dossier.</p></div>' +
-              '<div class="pillar"><strong>Hôte territorial</strong><p class="small">Coordonne la zone, suit les dossiers et les mises en relation.</p></div>' +
-              '<div class="pillar"><strong>Administrateur général</strong><p class="small">Valide les comptes et les demandes de mise en relation, et supervise la plateforme.</p></div>' +
+              '<div class="pillar"><div class="pillar-head">' + DP.ui.ico('agent', 40) + '<strong>Agent</strong></div><p class="small">Vous accompagne sur le terrain, prépare et complète votre dossier.</p></div>' +
+              '<div class="pillar"><div class="pillar-head">' + DP.ui.ico('hote', 40) + '<strong>Hôte territorial</strong></div><p class="small">Coordonne la zone, suit les dossiers et les mises en relation.</p></div>' +
+              '<div class="pillar"><div class="pillar-head">' + DP.ui.ico('administrateur', 40) + '<strong>Administrateur général</strong></div><p class="small">Valide les comptes et les demandes de mise en relation, et supervise la plateforme.</p></div>' +
             '</div>') +
+          box('Les repères de DarajaPlus', '<p class="small">Ces icônes vous accompagnent dans toute la plateforme : les personnes d’un côté, les lieux de l’autre.</p>' +
+            '<div class="tiles">' + REPERES.map(function (r) {
+              return '<figure>' + DP.ui.tile(r[0], 96, r[1]) + '</figure>';
+            }).join('') + '</div>') +
           legal('Une mise en relation n’est pas une promesse de financement. Le partenaire conserve sa décision et ses conditions.') +
           ctaInscription('Commencer le parcours', 'L’inscription est gratuite.');
       }
@@ -243,10 +254,10 @@
           ['bb', 'Bêta', 'Petites entreprises et activités en développement, entrepreneurs ayant déjà une expérience.', '500 à 2 500 USD'],
           ['bg', 'Gamma', 'Moyennes entreprises, entreprises structurées et projets nécessitant des financements plus importants.', '2 500 à 5 000 USD']
         ];
-        el.innerHTML = head('Pour les MPME et les porteurs de projets', 'Trois catégories pour organiser les besoins de financement.', 'Bénéficiaires') +
+        el.innerHTML = head('Pour les MPME et les porteurs de projets', 'Trois catégories pour organiser les besoins de financement.', 'Bénéficiaires', 'mpme') +
           '<div class="grid">' + cats.map(function (c) {
             return '<div class="card"><div class="card-body">' +
-              '<span class="badge badge-cat cat-' + c[0] + '">' + esc(DP.labels.categoryShort[c[0]]) + '</span>' +
+              '<div class="cat-ico-row">' + DP.ui.ico(c[0], 44) + '<span class="badge badge-cat cat-' + c[0] + '">' + esc(DP.labels.categoryShort[c[0]]) + '</span></div>' +
               '<h2 style="margin-top:.5rem">' + esc(DP.labels.category[c[0]]) + '</h2>' +
               '<p>' + esc(c[2]) + '</p>' +
               '<p class="small"><strong>Fourchette indicative :</strong> ' + esc(c[3]) + '<br><span class="muted">Non garantie, ce n’est pas une promesse de financement.</span></p>' +
@@ -267,7 +278,7 @@
     {
       path: '/partenaires', public: true, title: 'Partenaires',
       render: function (el) {
-        el.innerHTML = head('Pour les partenaires financiers et d’accompagnement', 'Trouvez des projets adaptés à vos critères, dans un cadre encadré.', 'Partenaires') +
+        el.innerHTML = head('Pour les partenaires financiers et d’accompagnement', 'Trouvez des projets adaptés à vos critères, dans un cadre encadré.', 'Partenaires', 'partenaire') +
           box('Catégories de partenaires', '<div class="pillars">' + PARTNER_CATS.map(function (c) {
             return '<div class="pillar"><strong>' + esc(c[0]) + '</strong><p class="small">' + esc(c[1]) + '</p></div>';
           }).join('') + '</div>') +
@@ -285,7 +296,7 @@
     {
       path: '/carrefours', public: true, title: 'Carrefours',
       render: function (el) {
-        el.innerHTML = head('Les Carrefours', 'Des cotisations mutuelles à tour de rôle.', 'Carrefours') +
+        el.innerHTML = head('Les Carrefours', 'Des cotisations mutuelles à tour de rôle.', 'Carrefours', 'carrefour') +
           box('Le principe', '<p>Un Carrefour est un groupe de membres. Chacun verse une somme à intervalles réguliers, et la collecte est remise à chaque membre à tour de rôle. Le principe s’inspire de la tontine.</p>' +
             '<p>Ce mécanisme est distinct du financement par un partenaire.</p>') +
           '<div class="grid-2">' +

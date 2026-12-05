@@ -183,6 +183,22 @@ async function scenarioPublicPhone(browser) {
     check(r[0] + ' : barre du bas présente', (await page.locator('.tabbar > *').count()) === 4);
     check(r[0] + ' : pas de défilement horizontal', (await horizontalOverflow(page)) <= 1);
   }
+  /* Icônes de DarajaPlus : chaque image se charge (largeur > 0) et chaque page en affiche le nombre attendu. */
+  const ICONES = [['#/reseau', 2, 0], ['#/fonctionnement', 3, 13], ['#/beneficiaires', 4, 0], ['#/partenaires', 1, 0], ['#/carrefours', 1, 0]];
+  for (const r of ICONES) {
+    await page.goto(BASE + r[0]);
+    await page.waitForSelector('#view .page-head', { timeout: 15000 });
+    await page.evaluate(() => { document.querySelectorAll('img.dp-tile').forEach((i) => { i.loading = 'eager'; }); });
+    await page.waitForTimeout(500);
+    const res = await page.evaluate(() => ({
+      ico: document.querySelectorAll('#view img.dp-ico').length,
+      tile: document.querySelectorAll('#view img.dp-tile').length,
+      cassees: Array.from(document.querySelectorAll('#view img.dp-ico, #view img.dp-tile')).filter((i) => !(i.complete && i.naturalWidth > 0)).length
+    }));
+    check(r[0] + ' : ' + r[1] + ' icônes compactes et ' + r[2] + ' tuiles', res.ico >= r[1] && res.tile === r[2], JSON.stringify(res));
+    check(r[0] + ' : aucune icône cassée', res.cassees === 0, res.cassees + ' image(s) non chargée(s)');
+    check(r[0] + ' : pas de défilement horizontal avec les icônes', (await horizontalOverflow(page)) <= 1);
+  }
   /* Confidentialité : aucun pourcentage de commission (parts de DarajaPlus, de l'Hôte, de l'Agent) sur les pages publiques. */
   for (const h of ['#/tarifs', '#/faq', '#/fonctionnement', '#/partenaires', '#/beneficiaires', '#/carrefours', '#/a-propos']) {
     await page.goto(BASE + h);

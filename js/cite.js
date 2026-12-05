@@ -118,7 +118,7 @@
 
   function corpsQuartier(q, admin) {
     return CATEGORIES.map(function (c) {
-      return '<h4 class="cite-cat">' + ui.categoryBadge(c) + ' <span class="small muted">' + esc(RUE[c]) + '</span></h4>' +
+      return '<h4 class="cite-cat">' + ui.categoryBadge(c) + ' <span class="small muted cell-ico">' + ui.ico('rue', 24, '', 'rue-ico') + '<span>' + esc(RUE[c]) + '</span></span></h4>' +
         ui.table(colonnes(admin), q.categories[c], 'Aucun emplacement.');
     }).join('');
   }
@@ -131,10 +131,12 @@
     var quartiers = z.liste.map(function (q) {
       registre.push(q);
       return '<details class="cite-quartier" data-index="' + (registre.length - 1) + '">' +
-        '<summary>Quartier ' + esc(q.rang) + (q.nom ? ' · ' + esc(q.nom) : '') + ' · Agent' + bilan(q, admin) + '</summary>' +
+        '<summary>' + ui.ico('quartier', 26) + '<span>Quartier ' + esc(q.rang) + (q.nom ? ' · ' + esc(q.nom) : '') + ' ·</span>' +
+        '<span class="cell-ico">' + ui.ico('agent', 22) + 'Agent</span>' + bilan(q, admin) + '</summary>' +
         '<div class="cite-corps"></div></details>';
     }).join('');
-    return '<details class="cite-zone"><summary>' + esc(z.nom) + ' · Hôte' + bilan(z, admin) + '</summary>' +
+    return '<details class="cite-zone"><summary>' + ui.ico('zone', 26) + '<span>' + esc(z.nom) + ' ·</span>' +
+      '<span class="cell-ico">' + ui.ico('hote', 22) + 'Hôte</span>' + bilan(z, admin) + '</summary>' +
       '<div class="cite-quartiers">' + quartiers + '</div></details>';
   }
 
