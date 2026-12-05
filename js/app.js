@@ -378,6 +378,7 @@
     home: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M10 20v-5h4v5"/>',
     bars: '<path d="M6 9v9"/><path d="M12 5v13"/><path d="M18 11v7"/>',
     deal: '<path d="M3 12l5-5 4 3 4-3 5 5-9 7z"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".6"/>',
     gear: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
     users: '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M18 14.8c1.9.6 3 2.2 3 5.2"/>',
     folder: '<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.5h8.5A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/>',
@@ -474,7 +475,7 @@
       tabLink(['Paramètres', '#/mon-compte', 'gear'], cur) + '</nav>';
   }
 
-  /* Barre du bas des pages publiques : Accueil, Mes activités (accès aux financements), Partenaires, Paramètres (menu). */
+  /* Barre du bas des pages publiques : Accueil, Mes activités (accès aux financements), Partenaires, En savoir plus (panneau d'information). */
   function publicTabbarHtml() {
     var cur = location.hash.split('?')[0] || '#/';
     if (cur === '') cur = '#/';
@@ -483,7 +484,7 @@
       return '<a href="' + href + '"' + (on ? ' aria-current="page"' : '') + '><span class="ico" aria-hidden="true">' + icon(ico, 26) + '</span><span class="lbl">' + esc(label) + '</span></a>';
     }
     return '<nav class="tabbar" aria-label="Navigation rapide">' + link('Accueil', '#/', 'home') + link('Mes activités', '#/financements', 'bars') +
-      link('Partenaires', '#/reseau', 'deal', ['#/partenaires']) + menuButton('Paramètres', 'gear') + '</nav>';
+      link('Partenaires', '#/reseau', 'deal', ['#/partenaires']) + menuButton('En savoir plus', 'info') + '</nav>';
   }
 
   /* Panneau Menu (téléphone) : tous les liens du rôle, avec la déconnexion. */
@@ -496,7 +497,7 @@
       '</div></div>';
   }
 
-  /* Panneau « Paramètres » des pages publiques : toutes les rubriques d'information, la connexion et l'installation. */
+  /* Panneau « En savoir plus » des pages publiques : toutes les rubriques d'information, la connexion et l'installation. */
   var publicMore = [
     ['Fonctionnement', '#/fonctionnement'], ['Bénéficiaires', '#/beneficiaires'], ['Partenaires', '#/partenaires'], ['Carrefours', '#/carrefours'],
     ['Tarifs et visibilité', '#/tarifs'], ['Questions fréquentes', '#/faq'], ['Contact', '#/contact'], ['À propos', '#/a-propos'],
@@ -507,7 +508,7 @@
     var space = DP.api.uid ? '<a class="btn btn-primary btn-block" href="' + esc(DP.app.homeFor(DP.app.profile && DP.app.profile.role)) + '">Mon espace</a>' :
       '<a class="btn btn-primary btn-block" href="#/inscription">S’inscrire gratuitement</a><a class="btn btn-outline btn-block" href="#/connexion">Connexion</a>';
     return '<div class="sheet-backdrop" id="menu-sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">' +
-      '<div class="sheet-head"><h2 id="menu-title">Paramètres</h2><button type="button" class="btn btn-ghost btn-sm" data-menu-close>Fermer</button></div>' +
+      '<div class="sheet-head"><h2 id="menu-title">En savoir plus</h2><button type="button" class="btn btn-ghost btn-sm" data-menu-close>Fermer</button></div>' +
       '<nav class="sheet-nav" aria-label="Rubriques d’information">' + links + '</nav>' +
       '<div class="sheet-foot">' + space + '<button type="button" class="btn btn-ghost btn-block" data-install>Installer DarajaPlus sur mon téléphone</button></div>' +
       '</div></div>';
@@ -530,7 +531,7 @@
       '<div class="small muted">Inscription gratuite pour les bénéficiaires et les partenaires. République démocratique du Congo.</div></div></footer>';
   }
 
-  /* Pages publiques : barre du haut, contenu, pied de page, barre du bas et panneau « Paramètres ». */
+  /* Pages publiques : barre du haut, contenu, pied de page, barre du bas et panneau « En savoir plus ». */
   function mountPublic(topbar, app, inner) {
     topbar.className = 'topbar' + (inner ? ' is-inner' : '');
     topbar.innerHTML = publicTopbar();

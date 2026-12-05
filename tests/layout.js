@@ -153,6 +153,11 @@ async function scenarioPublicPhone(browser) {
   const tag = 'accueil public téléphone';
   check(tag + ' : barre du bas à 4 boutons', (await page.locator('.tabbar > *').count()) === 4);
   check(tag + ' : barre fixée en bas', await page.evaluate(() => { const t = document.querySelector('.tabbar').getBoundingClientRect(); return t.bottom <= window.innerHeight + 1 && t.bottom >= window.innerHeight - 1; }));
+  check(tag + ' : le bouton du menu s’appelle « En savoir plus »', (await page.locator('.tabbar [data-menu-open] .lbl').innerText()).trim() === 'En savoir plus');
+  await page.click('.tabbar [data-menu-open]');
+  check(tag + ' : titre du panneau « En savoir plus »', (await page.locator('#menu-title').innerText()).trim() === 'En savoir plus');
+  check(tag + ' : plus aucun « Paramètres » côté visiteur', !/Param[eè]tres/.test(await page.locator('body').innerText()));
+  await page.keyboard.press('Escape');
   check(tag + ' : 3 cartes de services', (await page.locator('.svc-grid .svc').count()) === 3);
   check(tag + ' : pas de « Ma progression » pour un visiteur', (await page.locator('.prog-card').count()) === 0);
   check(tag + ' : bouton d’inscription', (await page.locator('.cta-pill[href="#/inscription"]').count()) === 1);
