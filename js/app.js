@@ -518,7 +518,7 @@
   var publicMore = [
     ['Fonctionnement', '#/fonctionnement'], ['Bénéficiaires', '#/beneficiaires'], ['Partenaires', '#/partenaires'], ['Carrefours', '#/carrefours'],
     ['Tarifs et visibilité', '#/tarifs'], ['Questions fréquentes', '#/faq'], ['Contact', '#/contact'], ['À propos', '#/a-propos'],
-    ['Mentions légales', '#/mentions']
+    ['Mentions légales', '#/mentions'], ['Application Android', '#/telecharger']
   ];
   function publicSheetHtml() {
     var links = publicMore.map(function (m) { return '<a href="' + m[1] + '">' + navLabel(m[1], m[0]) + '</a>'; }).join('');
@@ -543,7 +543,7 @@
       '<div class="footer-brand"><img src="assets/logo-daraja.png" alt="" class="logo" width="38" height="38"><span>Daraja<b>Plus</b></span></div>' +
       '<p class="footer-text">DarajaPlus facilite la mise en relation. Il ne garantit aucun financement : le partenaire reste seul décideur.</p>' +
       '<nav aria-label="Pied de page"><a href="#/mentions">Mentions légales</a> <a href="#/mentions">Confidentialité</a> ' +
-      '<a href="#/a-propos">À propos</a> <a href="#/contact">Contact</a></nav>' +
+      '<a href="#/a-propos">À propos</a> <a href="#/contact">Contact</a> <a href="#/telecharger">Application Android</a></nav>' +
       '<div class="btn-row"><button type="button" class="btn btn-outline btn-sm" data-install>Installer DarajaPlus sur mon téléphone</button></div>' +
       '<div class="small muted">Inscription gratuite pour les bénéficiaires et les partenaires. République démocratique du Congo.</div></div></footer>';
   }

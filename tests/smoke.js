@@ -71,7 +71,7 @@ const FIXTURE = {
 };
 
 const ROUTES = {
-  public: ['/', '/fonctionnement', '/beneficiaires', '/partenaires', '/carrefours', '/tarifs', '/faq', '/contact', '/a-propos', '/mentions', '/connexion', '/inscription', '/mot-de-passe-oublie', '/en-attente'],
+  public: ['/', '/fonctionnement', '/beneficiaires', '/partenaires', '/carrefours', '/tarifs', '/faq', '/contact', '/a-propos', '/mentions', '/telecharger', '/connexion', '/inscription', '/mot-de-passe-oublie', '/en-attente'],
   admin: ['/admin', '/actualites', '/admin/comptes', '/admin/comptes?statut=active', '/admin/hotes', '/admin/agents', '/admin/beneficiaires', '/admin/beneficiaires?categorie=bb', '/admin/affectations', '/admin/affectations?vue=tous', '/admin/partenaires', '/admin/projets', '/admin/presentations', '/admin/ponts', '/admin/resultats', '/admin/offres', '/admin/carrefours', '/admin/annonces', '/admin/finances', '/admin/messages', '/admin/messages/' + BENEF_ID, '/admin/contacts', '/admin/territoires', '/admin/audit', '/admin/configuration', '/notifications', '/mon-compte'],
   host: ['/hote', '/actualites', '/hote/agents', '/hote/beneficiaires', '/hote/dossiers', '/hote/ponts', '/hote/carrefours', '/hote/annonces', '/messages', '/notifications', '/mon-compte'],
   agent: ['/agent', '/actualites', '/agent/categories', '/agent/beneficiaires', '/agent/beneficiaires/nouveau', '/agent/beneficiaires/' + BEN_ID, '/agent/projets', '/espace/presentation/nouveau', '/espace/presentation/p-agent', '/agent/offres', '/agent/carrefours', '/agent/annonces', '/agent/visibilite', '/messages', '/notifications', '/mon-compte'],

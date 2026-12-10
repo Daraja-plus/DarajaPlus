@@ -137,6 +137,10 @@ input[type="checkbox"], input[type="radio"] { accent-color: var(--green); width:
 .example { margin: .5rem 0 .75rem; padding: .7rem .9rem; border-left: 4px solid var(--green); background: var(--green-soft); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; font-size: .92rem; }
 [data-install] { display: none; }
 html.can-install [data-install] { display: inline-flex; }
+/* Page « Installer l'application » */
+html.can-install .no-install { display: none; }
+.apk-steps { margin-top: 1rem; }
+.no-install { margin: .5rem 0 0; }
 .btn-sm { min-height: 40px; padding: .35rem .95rem; font-size: .88rem; }
 .btn-block { width: 100%; }
 .btn-row { display: flex; gap: .5rem; flex-wrap: wrap; }
@@ -406,6 +410,7 @@ textarea.input { min-height: 96px; resize: vertical; }
 .cta-pill .cta-t strong { font-size: 1.15rem; font-weight: 700; }
 .cta-pill .cta-t span { font-size: .95rem; }
 .cta-pill .cta-go { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 50%; background: #fff; color: var(--green-deep); }
+.cta-pill.cta-app { background: var(--yellow); color: var(--on-yellow); }
 .home-more { margin-top: 1.7rem; }
 .home-more .rubric-grid { margin-top: 0; }
 
