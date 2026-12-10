@@ -111,8 +111,13 @@ async function scenarioPhone(browser, r) {
   const sideLinks = await page.$$eval('.side-nav a', function (as) { return as.map(function (a) { return a.getAttribute('href'); }); });
   check(tag + ' : le panneau Menu reprend tous les liens du rôle', sheetLinks.length > 0 && sheetLinks.join() === sideLinks.join(),
     sheetLinks.length + ' lien(s)');
+  await page.waitForTimeout(300);
+  const navIco = await page.$$eval('#menu-sheet .nav-ico', function (imgs) { return imgs.map(function (i) { return i.complete && i.naturalWidth > 0; }); });
+  check(tag + ' : icônes des liens de menu affichées', navIco.length > 0 && navIco.every(Boolean), navIco.length + ' icône(s)');
   await page.keyboard.press('Escape');
   check(tag + ' : Échap ferme le panneau', !(await visible(page, '#menu-sheet')));
+  const lastTab = (await page.locator('.tabbar > *').last().innerText()).trim();
+  check(tag + ' : le dernier bouton de la barre s’appelle « Mon compte »', lastTab === 'Mon compte', lastTab);
 
   await page.screenshot({ path: path.join(OUT, r.role + '-telephone.png'), fullPage: true });
   check(tag + ' : aucune erreur JavaScript', errors.length === 0, errors.join(' | '));

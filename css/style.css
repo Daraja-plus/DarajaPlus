@@ -574,3 +574,8 @@ textarea.input { min-height: 96px; resize: vertical; }
 .cell-ico .dp-ico { width: 24px; height: 24px; }
 @media (max-width: 860px) { .who-role { display: none; } }
 .etab-code .dp-ico { width: 40px; height: 40px; }
+
+/* Liens de menu : petite icône quand le lien porte le nom d'une notion illustrée */
+.nav-lbl { display: inline-flex; align-items: center; gap: .55rem; min-width: 0; }
+.nav-ico { width: 22px; height: 22px; border-radius: 6px; }
+.side-nav .nav-lbl:not(.has-ico)::before { content: ""; width: 22px; flex: none; }

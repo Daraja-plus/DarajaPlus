@@ -432,13 +432,29 @@
       '</div></div>';
   }
 
+  /* Icône d'un lien de menu : seulement quand le lien porte le nom d'une notion illustrée (Cité, Carrefours, Partenaires, Agents…). */
+  var NAV_ICO = {
+    '#/cite': 'cite', '#/espace/etablissements': 'cite',
+    '#/admin/hotes': 'hote', '#/admin/agents': 'agent', '#/hote/agents': 'agent',
+    '#/admin/beneficiaires': 'mpme', '#/hote/beneficiaires': 'mpme', '#/agent/beneficiaires': 'mpme', '#/espace/entreprises': 'mpme',
+    '#/admin/partenaires': 'partenaire', '#/partenaires': 'partenaire', '#/beneficiaires': 'mpme',
+    '#/admin/carrefours': 'carrefour', '#/hote/carrefours': 'carrefour', '#/agent/carrefours': 'carrefour', '#/espace/carrefours': 'carrefour', '#/carrefours': 'carrefour',
+    '#/admin/territoires': 'zone'
+  };
+  function navLabel(href, text, profile) {
+    var name = NAV_ICO[href];
+    if (href === '#/espace/categorie' && profile && /^b[abg]$/.test(profile.category || '')) name = profile.category;
+    var ico = name ? DP.ui.ico(name, 22, '', 'nav-ico') : '';
+    return '<span class="nav-lbl' + (ico ? ' has-ico' : '') + '">' + ico + '<span>' + esc(text) + '</span></span>';
+  }
+
   /* Liens du menu d'un rôle : utilisés par la colonne de gauche (ordinateur) et par le panneau Menu (téléphone). */
   function navLinks(profile, unread) {
     var cur = location.hash.split('?')[0];
     return (menus[profile.role] || []).map(function (m) {
       var active = cur === m[1] || (m[1].split('/').length > 2 && cur.indexOf(m[1] + '/') === 0);
       var count = m[1] === '#/notifications' && unread ? ' <span class="count">' + (unread > 99 ? '99+' : unread) + '</span>' : '';
-      return '<a href="' + m[1] + '"' + (active ? ' class="active" aria-current="page"' : '') + '>' + esc(m[0]) + count + '</a>';
+      return '<a href="' + m[1] + '"' + (active ? ' class="active" aria-current="page"' : '') + '>' + navLabel(m[1], m[0], profile) + count + '</a>';
     }).join('');
   }
 
@@ -473,7 +489,7 @@
     var cur = location.hash.split('?')[0];
     var list = tabs[profile.role] || tabs.beneficiary;
     return '<nav class="tabbar" aria-label="Navigation rapide">' + tabLink(list[0], cur) + tabLink(list[1], cur) + menuButton('Menu', 'menu') +
-      tabLink(['Paramètres', '#/mon-compte', 'gear'], cur) + '</nav>';
+      tabLink(['Mon compte', '#/mon-compte', 'user'], cur) + '</nav>';
   }
 
   /* Barre du bas des pages publiques : Accueil, Mes activités (accès aux financements), Partenaires, En savoir plus (panneau d'information). */
@@ -505,7 +521,7 @@
     ['Mentions légales', '#/mentions']
   ];
   function publicSheetHtml() {
-    var links = publicMore.map(function (m) { return '<a href="' + m[1] + '">' + esc(m[0]) + '</a>'; }).join('');
+    var links = publicMore.map(function (m) { return '<a href="' + m[1] + '">' + navLabel(m[1], m[0]) + '</a>'; }).join('');
     var space = DP.api.uid ? '<a class="btn btn-primary btn-block" href="' + esc(DP.app.homeFor(DP.app.profile && DP.app.profile.role)) + '">Mon espace</a>' :
       '<a class="btn btn-primary btn-block" href="#/inscription">S’inscrire gratuitement</a><a class="btn btn-outline btn-block" href="#/connexion">Connexion</a>';
     return '<div class="sheet-backdrop" id="menu-sheet" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title">' +
