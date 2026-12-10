@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="robots" content="noindex">
+  <title>Hors ligne — DarajaPlus</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; box-sizing: border-box;
+      background: #F3F9EF; color: #0A1713; font-family: Poppins, system-ui, -apple-system, Roboto, sans-serif; text-align: center; }
+    main { max-width: 22rem; }
+    img { width: 96px; height: 96px; }
+    h1 { font-size: 1.4rem; margin: 1rem 0 .5rem; }
+    p { color: #3C5A3C; line-height: 1.5; margin: 0 0 1.25rem; }
+    button { min-height: 48px; padding: .6rem 1.6rem; border: 0; border-radius: 999px; background: #0F6D17; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #FFD60A; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/assets/logo-daraja.png" alt="DarajaPlus" width="96" height="96">
+    <h1>Vous êtes hors ligne</h1>
+    <p>DarajaPlus a besoin d’Internet pour afficher cette page. Vérifiez votre connexion, puis réessayez.</p>
+    <button type="button" onclick="location.reload()">Réessayer</button>
+  </main>
+  <script>window.addEventListener('online', function () { location.reload(); });</script>
+</body>
+</html>

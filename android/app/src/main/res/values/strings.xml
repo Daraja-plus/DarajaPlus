@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DarajaPlus</string>
+    <string name="launch_url" translatable="false">https://darajaplus.vercel.app/</string>
+    <string name="provider_authority" translatable="false">com.darajaplus.app.fileprovider</string>
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://darajaplus.vercel.app\"}}]</string>
+</resources>

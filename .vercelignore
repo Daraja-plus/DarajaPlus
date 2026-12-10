@@ -1,0 +1,5 @@
+# Le projet Android et les clés ne font pas partie du site
+/android
+*.keystore
+*.jks
+*.p12

@@ -1,0 +1,46 @@
+/* Application Android DarajaPlus : une « Trusted Web Activity » qui affiche
+   https://darajaplus.vercel.app en plein écran, avec le moteur de Chrome. */
+plugins {
+    id 'com.android.application'
+}
+
+/* Fournis par GitHub Actions (.github/workflows/android.yml). La clé de signature n'est jamais dans le dépôt. */
+def numeroVersion = (System.getenv('VERSION_CODE') ?: '1') as Integer
+def fichierCle = System.getenv('KEYSTORE_FILE')
+
+android {
+    namespace 'com.darajaplus.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.darajaplus.app'
+        minSdk 24
+        targetSdk 36
+        versionCode numeroVersion
+        versionName "1.0.${numeroVersion}"
+    }
+
+    signingConfigs {
+        release {
+            if (fichierCle) {
+                storeFile file(fichierCle)
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (fichierCle) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

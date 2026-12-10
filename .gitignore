@@ -4,3 +4,7 @@ node_modules/
 *.log
 .env
 .env.*
+# Clés de signature Android : ne jamais les enregistrer dans le dépôt
+*.keystore
+*.jks
+*.p12
