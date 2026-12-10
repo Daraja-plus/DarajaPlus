@@ -7,8 +7,8 @@ name: Android APK
 on:
   workflow_dispatch:
   push:
-    tags:
-      - 'v*'
+    branches:
+      - android-apk-ci-test
 
 permissions:
   contents: write
@@ -37,26 +37,19 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
-      - name: Restaurer la clé de signature
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      - name: ESSAI - clé jetable
         run: |
-          manque=0
-          for nom in ANDROID_KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [ -z "${!nom}" ]; then echo "::error::Secret GitHub manquant : $nom"; manque=1; fi
-          done
-          [ "$manque" = 0 ]
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release.keystore"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/release.keystore" -storetype PKCS12 -alias essai -keyalg RSA -keysize 2048 \
+            -validity 30 -dname CN=essai -storepass essai-jetable -keypass essai-jetable
+          empreinte="$(keytool -list -v -keystore "$RUNNER_TEMP/release.keystore" -storepass essai-jetable | grep -m1 SHA256: | awk '{print $2}')"
+          jq --arg e "$empreinte" '.[0].target.sha256_cert_fingerprints = [$e]' .well-known/assetlinks.json > a.json && mv a.json .well-known/assetlinks.json
 
       - name: Compiler l'APK signé
         env:
           KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: essai-jetable
+          KEY_ALIAS: essai
+          KEY_PASSWORD: essai-jetable
         run: gradle -p android assembleRelease --no-daemon
 
       - name: Vérifier la signature et les permissions
@@ -82,7 +75,7 @@ jobs:
       - name: Publier DarajaPlus.apk dans GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
-          ETIQUETTE: ${{ github.ref_type == 'tag' && github.ref_name || format('android-{0}', github.run_number) }}
+          ETIQUETTE: ${{ github.ref_type == 'tag' && github.ref_name || format('essai-{0}', github.run_number) }}
         run: |
           set -euo pipefail
           depot="repos/$GITHUB_REPOSITORY"
@@ -101,17 +94,7 @@ jobs:
           gh api -X POST "https://uploads.github.com/$depot/releases/$id/assets?name=DarajaPlus.apk" \
             -H 'Content-Type: application/vnd.android.package-archive' --input DarajaPlus.apk \
             --jq '"Fichier envoyé : \(.name), \(.content_type), \(.size) octets"'
-          gh api -X PATCH "$depot/releases/$id" -F draft=false -f make_latest=true --jq .html_url
+          gh api "$depot/releases/$id" --jq '"Brouillon=\(.draft) actif=\(.assets[0].name) type=\(.assets[0].content_type)"'
+          gh api -X DELETE "$depot/releases/$id"
+          echo "Brouillon d'essai supprimé"
 
-      - name: Vérifier le lien de téléchargement
-        run: |
-          url="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/DarajaPlus.apk"
-          sleep 10
-          reponse="$(curl -sSL --retry 3 -o telecharge.apk -w '%{http_code} %{content_type}' "$url")"
-          echo "Réponse : $reponse"
-          case "$reponse" in 200\ *) ;; *) echo "::error::Le lien ne répond pas en 200."; exit 1 ;; esac
-          cmp telecharge.apk DarajaPlus.apk
-          case "$reponse" in
-            *application/vnd.android.package-archive*) ;;
-            *) echo "::warning::Type annoncé par GitHub : ${reponse#* }" ;;
-          esac
