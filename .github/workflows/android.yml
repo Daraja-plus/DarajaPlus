@@ -1,0 +1,117 @@
+# Compile l'application Android signée et la publie dans GitHub Releases sous le nom DarajaPlus.apk.
+# Lancement : onglet Actions → « Android APK » → « Run workflow », ou en poussant une étiquette v* (ex. v1.1).
+# Lien de téléchargement stable : https://github.com/Daraja-plus/DarajaPlus/releases/latest/download/DarajaPlus.apk
+# Attention : le versionCode est le numéro d'exécution ; ne pas renommer ce fichier (le compteur repartirait à 1).
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      VERSION_CODE: ${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Restaurer la clé de signature
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          manque=0
+          for nom in ANDROID_KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!nom}" ]; then echo "::error::Secret GitHub manquant : $nom"; manque=1; fi
+          done
+          [ "$manque" = 0 ]
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/release.keystore"
+
+      - name: Compiler l'APK signé
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle -p android assembleRelease --no-daemon
+
+      - name: Vérifier la signature et les permissions
+        run: |
+          set -euo pipefail
+          cp android/app/build/outputs/apk/release/app-release.apk DarajaPlus.apk
+          outils="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          "$outils/apksigner" verify --verbose --print-certs DarajaPlus.apk | tee signature.txt
+          obtenue="$(grep -m1 'certificate SHA-256 digest' signature.txt | awk '{print $NF}' | tr 'a-f' 'A-F')"
+          attendue="$(jq -r '.[0].target.sha256_cert_fingerprints[0]' .well-known/assetlinks.json | tr -d ':')"
+          if [ "$obtenue" != "$attendue" ]; then
+            echo "::error::La clé ne correspond pas à .well-known/assetlinks.json : l'appli afficherait la barre d'adresse."
+            exit 1
+          fi
+          permissions="$("$outils/aapt2" dump permissions DarajaPlus.apk \
+            | sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" | grep -v '^com\.darajaplus\.app\.')"
+          echo "Permissions : $permissions"
+          if [ "$permissions" != "android.permission.INTERNET" ]; then
+            echo "::error::L'APK demande d'autres permissions qu'INTERNET."
+            exit 1
+          fi
+
+      - name: Publier DarajaPlus.apk dans GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIQUETTE: ${{ github.ref_type == 'tag' && github.ref_name || format('android-{0}', github.run_number) }}
+        run: |
+          set -euo pipefail
+          depot="repos/$GITHUB_REPOSITORY"
+          if id="$(gh api "$depot/releases/tags/$ETIQUETTE" --jq .id 2>/dev/null)"; then
+            # La publication existe déjà (relance, ou créée à la main) : seul l'ancien APK est remplacé.
+            for ancien in $(gh api "$depot/releases/$id/assets" --jq '.[] | select(.name == "DarajaPlus.apk") | .id'); do
+              gh api -X DELETE "$depot/releases/assets/$ancien"
+            done
+          else
+            id="$(gh api -X POST "$depot/releases" \
+              -f tag_name="$ETIQUETTE" -f target_commitish="$GITHUB_SHA" \
+              -f name="DarajaPlus Android 1.0.$VERSION_CODE" \
+              -f body="Application Android DarajaPlus 1.0.$VERSION_CODE. Mode d'emploi : https://darajaplus.vercel.app/telecharger" \
+              -F draft=true --jq .id)"
+          fi
+          gh api -X POST "https://uploads.github.com/$depot/releases/$id/assets?name=DarajaPlus.apk" \
+            -H 'Content-Type: application/vnd.android.package-archive' --input DarajaPlus.apk \
+            --jq '"Fichier envoyé : \(.name), \(.content_type), \(.size) octets"'
+          gh api -X PATCH "$depot/releases/$id" -F draft=false -f make_latest=true --jq .html_url
+
+      - name: Vérifier le lien de téléchargement
+        run: |
+          url="https://github.com/$GITHUB_REPOSITORY/releases/latest/download/DarajaPlus.apk"
+          sleep 10
+          reponse="$(curl -sSL --retry 3 -o telecharge.apk -w '%{http_code} %{content_type}' "$url")"
+          echo "Réponse : $reponse"
+          case "$reponse" in 200\ *) ;; *) echo "::error::Le lien ne répond pas en 200."; exit 1 ;; esac
+          cmp telecharge.apk DarajaPlus.apk
+          case "$reponse" in
+            *application/vnd.android.package-archive*) ;;
+            *) echo "::warning::Type annoncé par GitHub : ${reponse#* }" ;;
+          esac
