@@ -26,10 +26,14 @@
     }).join('') + '</ol>';
   }
   /* Grand bouton arrondi de la maquette : un titre, une phrase et une flèche. */
-  function pill(href, title, text) {
-    return '<a class="cta-pill" href="' + esc(href) + '"><span class="cta-t"><strong>' + esc(title) + '</strong><span>' + esc(text) + '</span></span>' +
+  function pill(href, title, text, cls) {
+    return '<a class="cta-pill' + (cls ? ' ' + cls : '') + '" href="' + esc(href) + '"><span class="cta-t"><strong>' + esc(title) + '</strong><span>' + esc(text) + '</span></span>' +
       '<span class="cta-go" aria-hidden="true">' + DP.icon('next', 24, 2.4) + '</span></a>';
   }
+
+  /* Vrai quand le site tourne déjà comme application (APK ou écran d’accueil). */
+  var dejaInstallee = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+    window.navigator.standalone === true || document.referrer.indexOf('android-app://com.darajaplus.app') === 0;
 
   /* ---------- Contenus partagés ---------- */
   var RUBRICS = [
@@ -56,7 +60,8 @@
     ['Être accompagné par nos partenaires', '#/partenaires', 'Banques, investisseurs et incubateurs.', 'accompagnement banque microfinance investisseur incubateur'],
     ['Rejoindre notre réseau', '#/reseau', 'Entrepreneurs et partenaires : qui peut nous rejoindre.', 'adhérer devenir membre réseau'],
     ['Inscription', '#/inscription', 'Créer un compte gratuit.', 'créer compte s’inscrire gratuit'],
-    ['Connexion', '#/connexion', 'Accéder à votre espace.', 'se connecter identifiant mot de passe']
+    ['Connexion', '#/connexion', 'Accéder à votre espace.', 'se connecter identifiant mot de passe'],
+    ['Installer l’application', '#/telecharger', 'Android, iPhone et ordinateur.', 'télécharger apk android iphone mobile téléphone']
   ].concat(RUBRICS.map(function (r) { return [r[0], r[1], r[2], '']; }));
 
   function norm(s) {
@@ -166,6 +171,7 @@
             (p && p.role !== 'admin' ? progressHtml(p) : '') +
             (p ? pill(space, 'Accéder à mon espace', 'Retrouvez vos dossiers et vos opportunités')
                : pill('#/inscription', 'Inscrivez-vous dès maintenant', 'Inscription gratuite')) +
+            (dejaInstallee ? '' : pill('#/telecharger', 'Installer l’application Android', 'Téléchargement direct sur votre téléphone', 'cta-app')) +
             '<div class="home-more"><h2 class="sec-title">Découvrir DarajaPlus</h2>' +
               '<div class="rubric-grid">' + RUBRICS.map(function (r) {
                 return '<a class="rubric" href="' + r[1] + '"><strong>' + esc(r[0]) + '</strong><span>' + esc(r[2]) + '</span></a>';
@@ -178,6 +184,37 @@
         function run() { out.innerHTML = searchHtml(input.value); }
         form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
         input.addEventListener('input', run);
+      }
+    },
+    {
+      path: '/telecharger', public: true, title: 'Installer l’application',
+      render: function (el) {
+        var list = [
+          ['Téléchargez le fichier', 'Touchez le bouton « Télécharger », puis attendez la fin du téléchargement de DarajaPlus.apk.'],
+          ['Autorisez l’installation', 'Ouvrez le fichier. Si Android bloque, touchez « Paramètres » et activez « Installer des applis inconnues » pour votre navigateur (Chrome, par exemple).'],
+          ['Installez', 'Revenez en arrière, touchez « Installer », puis ouvrez DarajaPlus.']
+        ];
+        el.innerHTML = head('Installer DarajaPlus', 'L’application sur votre téléphone, sans passer par le Play Store.') +
+          '<div class="page-narrow">' +
+            '<h2 class="sec-title">Téléphone Android</h2>' +
+            '<a class="btn btn-primary btn-block apk-link" href="' + esc(DP.config.APK_URL) + '">Télécharger l’application Android</a>' +
+            '<div class="apk-steps">' + list.map(function (s, i) {
+              return '<div class="step-card"><b class="step-n" aria-hidden="true">' + (i + 1) + '</b><div><strong>' + esc(s[0]) + '</strong><span>' + esc(s[1]) + '</span></div></div>';
+            }).join('') + '</div>' +
+            '<p class="note-line">Google Play Protect peut afficher un avertissement : c’est normal pour une application installée hors du Play Store. Téléchargez-la uniquement depuis cette page.</p>' +
+            '<p class="note-line">L’application s’appuie sur Chrome : gardez-le installé et à jour.</p>' +
+            '<h2 class="sec-title">Autres appareils</h2>' +
+            '<div class="card"><div class="card-body">' +
+              '<h3>Ordinateur ou autre téléphone</h3>' +
+              '<p>Installez le site comme une application, directement depuis le navigateur.</p>' +
+              '<button type="button" class="btn btn-outline btn-block" data-install>Installer depuis le navigateur</button>' +
+              '<p class="no-install small muted">Si aucun bouton n’apparaît, ouvrez le menu du navigateur et choisissez « Installer l’application » ou « Ajouter à l’écran d’accueil ».</p>' +
+            '</div></div>' +
+            '<div class="card"><div class="card-body">' +
+              '<h3>iPhone et iPad</h3>' +
+              '<p>Ouvrez cette page dans Safari, puis : <strong>Partager → Sur l’écran d’accueil</strong>.</p>' +
+            '</div></div>' +
+          '</div>';
       }
     },
     {

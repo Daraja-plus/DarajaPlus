@@ -2,13 +2,14 @@
    Objectif : l'application s'ouvre même avec une connexion faible ou coupée.
    Les données (Supabase et autres services externes) ne sont jamais mises en cache : elles restent en ligne. */
 
-const CACHE = 'daraja-app-v50';
+const CACHE = 'daraja-app-v51';
 /* Polices du design (Google Fonts) : copie à part, pour que le texte garde sa forme hors ligne. */
 const FONTS = 'daraja-fonts-v1';
 const SHELL = [
   './',
   'index.html',
-  'manifest.json',
+  'offline.html',
+  'manifest.webmanifest',
   'css/style.css',
   'js/config.js',
   'js/api.js',
@@ -53,7 +54,8 @@ self.addEventListener('activate', function (event) {
   );
 });
 
-/* Page principale : en ligne d'abord (version la plus récente), sinon la copie enregistrée. */
+/* Page principale : en ligne d'abord (version la plus récente), sinon la copie enregistrée.
+   S'il n'existe aucune copie pour l'adresse demandée, la page « hors ligne » s'affiche. */
 function networkFirst(req) {
   return fetch(req)
     .then(function (res) {
@@ -61,7 +63,14 @@ function networkFirst(req) {
       return res;
     })
     .catch(function () {
-      return caches.match(req).then(function (hit) { return hit || caches.match('index.html'); });
+      return caches.match(req).then(function (hit) {
+        if (hit) return hit;
+        var root = new URL('./', self.location.href).pathname;
+        var path = new URL(req.url).pathname;
+        var isApp = path === root || path === root + 'index.html';
+        return (isApp ? caches.match('index.html') : Promise.resolve(null))
+          .then(function (shell) { return shell || caches.match('offline.html'); });
+      });
     });
 }
 

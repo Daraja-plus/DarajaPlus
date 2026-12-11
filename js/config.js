@@ -10,5 +10,7 @@ DP.config = {
   // Clé publique VAPID (notifications sur téléphone) : publique par conception, à ne pas confondre avec la clé privée.
   VAPID_PUBLIC_KEY: 'BLl12mljo3bAkAG2AuAfGsEYFLJwSgmySMFd6o1sW9_5fBOdr7ukNeOJmWgvzOSwXiiOIwusau7tvO68TqiMci0',
   CONTACT_EMAIL: 'darajaplus1@gmail.com', // Adresse officielle : reçoit les courriels de la plateforme
+  // Application Android : dernier fichier publié par le workflow « Android APK » (GitHub Releases).
+  APK_URL: 'https://github.com/Daraja-plus/DarajaPlus/releases/latest/download/DarajaPlus.apk',
   VERSION: '1.0'
 };
