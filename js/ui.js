@@ -155,6 +155,32 @@
     return '<div class="stats">' + items.map(function (i) { return stat(i[0], i[1], i[2], i[3]); }).join('') + '</div>';
   }
 
+  /* Carte d'indicateur compacte (tableau de bord de l'Administrateur) : icône, valeur, libellé, aide et jauge facultative.
+     item : { label, value?, hint?, max?, tone?, ico?, svg?, href?, wide? }
+       ico  = l'un des treize repères (assets/icons) ; svg = dessin en ligne de DP.icon ; sans valeur : carte-lien simple.
+       max  = capacité prévue : affiche « valeur / max » et une jauge ; tone « warn » = élément à traiter ; href = la carte devient un lien. */
+  function kpi(i) {
+    var val = i.value === undefined || i.value === null ? null : i.value;
+    var max = Number(i.max) || 0;
+    var n = Number(val) || 0;
+    var pct = max ? Math.min(100, Math.max(n > 0 ? 2 : 0, Math.round(n * 1000 / max) / 10)) : 0;
+    var image = i.ico ? ico(i.ico, 34, '', 'kpi-img')
+      : '<span class="kpi-chip">' + (DP.icon ? DP.icon(i.svg || 'bars', 20) : '') + '</span>';
+    var cls = 'kpi' + (i.tone === 'warn' ? ' kpi-warn' : '') + (val === null ? ' kpi-cta' : '') + (i.wide ? ' kpi-wide' : '');
+    var inner = '<span class="kpi-top"><span class="kpi-ico">' + image + '</span><span class="kpi-body">' +
+      (val === null ? '' : '<span class="kpi-val">' + esc(val) + (max ? '<small>/ ' + esc(max.toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, '\u00a0')) + '</small>' : '') + '</span>') +
+      '<span class="kpi-lbl">' + esc(i.label) + '</span>' +
+      (i.hint ? '<span class="kpi-hint">' + esc(i.hint) + '</span>' : '') + '</span></span>' +
+      (max ? '<span class="kpi-bar" role="img" aria-label="' + esc(n + ' sur ' + max) + '"><i style="width:' + pct + '%"></i></span>' : '');
+    return i.href ? '<a class="' + cls + '" href="' + esc(i.href) + '">' + inner + '</a>' : '<div class="' + cls + '">' + inner + '</div>';
+  }
+
+  /* Un groupe de cartes d'indicateurs sous un titre ; « cols » = 3 ou 4 : nombre de colonnes sur grand écran. */
+  function kpiGroup(title, items, cols) {
+    return '<section class="dash-group"><h2 class="dash-title">' + esc(title) + '</h2>' +
+      '<div class="kpis kpis-' + (cols || 3) + '">' + items.map(kpi).join('') + '</div></section>';
+  }
+
   /* columns: [{label, render(row) -> html, key?, cls?}] */
   function table(columns, rows, emptyText) {
     if (!rows || !rows.length) return empty(emptyText || 'Aucun élément pour le moment.');
@@ -285,7 +311,7 @@
     esc: esc, money: money, date: date, dateTime: dateTime, errMsg: errMsg, duration: duration, usdOf: usdOf,
     badge: badge, categoryBadge: categoryBadge,
     ico: ico, tile: tile, roleChip: roleChip, roleIcoName: roleIcoName,
-    header: header, card: card, stat: stat, stats: stats, table: table, empty: empty,
+    header: header, card: card, stat: stat, stats: stats, kpi: kpi, kpiGroup: kpiGroup, table: table, empty: empty,
     alert: alert, loading: loading, errorBox: errorBox,
     field: field, formData: formData, bindForm: bindForm,
     toast: toast, modal: modal, confirm: confirmBox

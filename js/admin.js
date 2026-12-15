@@ -117,26 +117,28 @@
   }
 
   /* ---------- Vue générale ---------- */
-  /* Total des utilisateurs par catégorie : tous les comptes, sans exception ; chaque compte n’est compté qu’une fois. */
+  /* Total des utilisateurs par catégorie : tous les comptes, sans exception ; chaque compte n’est compté qu’une fois.
+     Grille compacte : une petite case par catégorie (icône, nombre, nom), le total en dernier. */
   function repartitionUtilisateurs(u) {
     var n = function (k) { return Number(u && u[k]) || 0; };
-    var lignes = [
-      { label: 'Administrateur', value: n('administrateur') },
-      { label: 'Hôtes', value: n('hotes') },
-      { label: 'Agents', value: n('agents') },
-      { label: 'Bg (Gamma)', value: n('bg') },
-      { label: 'Bb (Bêta)', value: n('bb') },
-      { label: 'Ba (Alpha)', value: n('ba') },
-      { label: 'En attente d’affectation (à un agent ou parrain)', value: n('attente') },
-      { label: 'Partenaires', value: n('partenaires') }
+    var cases = [
+      { label: 'Administrateur', value: n('administrateur'), ico: 'administrateur' },
+      { label: 'Hôtes', value: n('hotes'), ico: 'hote' },
+      { label: 'Agents', value: n('agents'), ico: 'agent' },
+      { label: 'Bg (Gamma)', value: n('bg'), ico: 'bg' },
+      { label: 'Bb (Bêta)', value: n('bb'), ico: 'bb' },
+      { label: 'Ba (Alpha)', value: n('ba'), ico: 'ba' },
+      { label: 'En attente d’affectation (à un agent ou parrain)', value: n('attente'), svg: 'user', wide: true },
+      { label: 'Partenaires', value: n('partenaires'), ico: 'partenaire' }
     ];
-    if (n('autres')) lignes.push({ label: 'Autres (rôle non reconnu)', value: n('autres') });
-    lignes.push({ label: 'Total', value: n('total'), total: true });
-    return ui.table([
-      { label: 'Catégorie', render: function (l) { return l.total ? '<strong>' + esc(l.label) + '</strong>' : esc(l.label); } },
-      { label: 'Nombre', cls: 'num', render: function (l) { return l.total ? '<strong>' + l.value + '</strong>' : String(l.value); } }
-    ], lignes, 'Aucun utilisateur.') +
-      '<p class="small muted">Les comptes en attente de validation et les bénéficiaires pas encore affectés sont inclus.</p>';
+    if (n('autres')) cases.push({ label: 'Autres (rôle non reconnu)', value: n('autres'), svg: 'info' });
+    cases.push({ label: 'Total', value: n('total'), svg: 'people', total: true, wide: !!n('autres') });
+    return '<ul class="rep">' + cases.map(function (c) {
+      var image = c.ico ? ui.ico(c.ico, 28, '', 'rep-img') : '<span class="rep-chip">' + DP.icon(c.svg, 18) + '</span>';
+      return '<li class="' + (c.total ? 'rep-total' : '') + (c.wide ? ' rep-wide' : '') + '">' + image +
+        '<span class="rep-txt"><span class="rep-n">' + c.value + '</span><span class="rep-l">' + esc(c.label) + '</span></span></li>';
+    }).join('') + '</ul>' +
+      '<p class="small muted rep-note">Les comptes en attente de validation et les bénéficiaires pas encore affectés sont inclus.</p>';
   }
 
   async function renderOverview(el) {
@@ -148,32 +150,32 @@
     var repartition = r[1]
       ? repartitionUtilisateurs(r[1])
       : ui.alert('warn', 'Le total des utilisateurs par catégorie n’a pas pu être chargé. Rechargez la page dans un instant.');
+    var avertir = function (v) { return v ? 'warn' : ''; };
     el.innerHTML = ui.header('Vue générale', 'Situation de la plateforme et actions à traiter.') +
       ui.card('Total utilisateurs par catégorie', repartition) +
-      ui.stats([
-        ['Comptes à valider', s.comptes_en_attente, 'Inscriptions en attente', s.comptes_en_attente ? 'warn' : ''],
-        ['Bénéficiaires Bg', s.bg, 'Gamma (max 500)'],
-        ['Bénéficiaires Bb', s.bb, 'Bêta (max 1 500)'],
-        ['Bénéficiaires Ba', s.ba, 'Alpha (max 3 000)'],
-        ['Hôtes actifs', s.hotes_actifs, 'Sur 5 maximum'],
-        ['Agents actifs', s.agents_actifs, 'Sur 50 maximum'],
-        ['Partenaires actifs', s.partenaires_actifs, s.partenaires_en_attente + ' en attente'],
-        ['Ponts à valider', s.ponts_a_valider, 'Demandes de mise en relation', s.ponts_a_valider ? 'warn' : ''],
-        ['Ponts en cours', s.ponts_en_cours, 'En traitement'],
-        ['Résultats à valider', s.resultats_a_valider, 'Déclarations de partenaires', s.resultats_a_valider ? 'warn' : ''],
-        ['Dossiers prêts', s.dossiers_prets, 'Prêts à présenter'],
-        ['Messages non lus', s.messages_non_lus, 'Messages des utilisateurs', s.messages_non_lus ? 'warn' : ''],
-        ['Commissions simulées', ui.money(s.commissions_simulees_fc, 'FC'), 'Simulation : aucune créance exigible'],
-        ['Visibilités à confirmer', s.visibilites_a_payer, 'En attente de paiement']
-      ]) +
-      ui.card('Actions à traiter', '<div class="btn-row quick-links">' +
-        '<a class="btn btn-primary" href="#/admin/comptes">Comptes à valider</a>' +
-        '<a class="btn btn-outline" href="#/admin/ponts">Ponts à valider</a>' +
-        '<a class="btn btn-outline" href="#/admin/resultats">Résultats à valider</a>' +
-        '<a class="btn btn-outline" href="#/admin/messages">Messages</a>' +
-        '<a class="btn btn-outline" href="#/admin/contacts">Contacts</a></div>' +
-        '<p class="small muted">Chaque notification de la plateforme arrive dans « Notifications ».</p>') +
-      ui.card('Cité DarajaPlus', '<div class="btn-row quick-links"><a class="btn btn-primary" href="#/cite">Visiter la Cité 1 DarajaPlus</a></div>');
+      ui.kpiGroup('Actions à traiter', [
+        { label: 'Comptes à valider', value: s.comptes_en_attente, hint: 'Inscriptions en attente', tone: avertir(s.comptes_en_attente), svg: 'user', href: '#/admin/comptes' },
+        { label: 'Ponts à valider', value: s.ponts_a_valider, hint: 'Demandes de mise en relation', tone: avertir(s.ponts_a_valider), svg: 'deal', href: '#/admin/ponts' },
+        { label: 'Résultats à valider', value: s.resultats_a_valider, hint: 'Déclarations de partenaires', tone: avertir(s.resultats_a_valider), svg: 'check', href: '#/admin/resultats' },
+        { label: 'Messages non lus', value: s.messages_non_lus, hint: 'Messages des utilisateurs', tone: avertir(s.messages_non_lus), svg: 'mail', href: '#/admin/messages' },
+        { label: 'Visibilités à confirmer', value: s.visibilites_a_payer, hint: 'En attente de paiement', tone: avertir(s.visibilites_a_payer), svg: 'eye', href: '#/admin/finances' },
+        { label: 'Contacts', svg: 'people', href: '#/admin/contacts' }
+      ], 3) +
+      '<p class="small muted dash-note">Chaque notification de la plateforme arrive dans « Notifications ».</p>' +
+      ui.kpiGroup('Réseau', [
+        { label: 'Bénéficiaires Bg', value: s.bg, max: 500, hint: 'Gamma', ico: 'bg' },
+        { label: 'Bénéficiaires Bb', value: s.bb, max: 1500, hint: 'Bêta', ico: 'bb' },
+        { label: 'Bénéficiaires Ba', value: s.ba, max: 3000, hint: 'Alpha', ico: 'ba' },
+        { label: 'Hôtes actifs', value: s.hotes_actifs, max: 5, ico: 'hote' },
+        { label: 'Agents actifs', value: s.agents_actifs, max: 50, ico: 'agent' },
+        { label: 'Partenaires actifs', value: s.partenaires_actifs, hint: s.partenaires_en_attente + ' en attente', ico: 'partenaire' }
+      ], 3) +
+      ui.kpiGroup('Activité', [
+        { label: 'Ponts en cours', value: s.ponts_en_cours, hint: 'En traitement', svg: 'deal', href: '#/admin/ponts' },
+        { label: 'Dossiers prêts', value: s.dossiers_prets, hint: 'Prêts à présenter', svg: 'folder', href: '#/admin/projets' },
+        { label: 'Commissions simulées', value: ui.money(s.commissions_simulees_fc, 'FC'), hint: 'Simulation : aucune créance exigible', svg: 'coin', href: '#/admin/finances', wide: true },
+        { label: 'Visiter la Cité 1 DarajaPlus', ico: 'cite', href: '#/cite', wide: true }
+      ], 4);
     await DP.feed.mount(el);
   }
 

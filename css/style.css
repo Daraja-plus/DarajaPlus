@@ -584,3 +584,64 @@ textarea.input { min-height: 96px; resize: vertical; }
 .nav-lbl { display: inline-flex; align-items: center; gap: .55rem; min-width: 0; }
 .nav-ico { width: 22px; height: 22px; border-radius: 6px; }
 .side-nav .nav-lbl:not(.has-ico)::before { content: ""; width: 22px; flex: none; }
+
+/* ---------- Tableau de bord de l'Administrateur : cartes compactes ----------
+   « .rep » = total des utilisateurs par catégorie (petites cases) ; « .kpi » = indicateurs groupés sous un titre. */
+.rep { list-style: none; margin: 0; padding: 0; display: grid; gap: .4rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rep li { display: flex; align-items: center; gap: .55rem; min-width: 0; padding: .45rem .6rem; border-radius: 12px; background: var(--bg); }
+.rep li.rep-wide { grid-column: 1 / -1; }
+.rep .rep-img { width: 28px; height: 28px; border-radius: 8px; }
+.rep-chip { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 8px; background: var(--green-soft); color: var(--green-deep); }
+.rep-txt { display: grid; min-width: 0; line-height: 1.15; }
+.rep-n { font: 700 1.1rem/1.1 var(--font-head); letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: var(--ink); }
+.rep-l { font-size: .75rem; font-weight: 500; color: var(--ink-soft); overflow-wrap: break-word; }
+.rep li.rep-total { background: var(--grad); }
+.rep-total .rep-n, .rep-total .rep-l { color: var(--on-green); }
+.rep-total .rep-chip { background: rgba(255, 255, 255, .22); color: var(--on-green); }
+.rep-note { margin: .55rem 0 0; }
+
+.dash-group { margin: 0 0 .85rem; }
+.dash-title { margin: 0 0 .45rem; padding-left: .6rem; border-left: 4px solid var(--green); font-size: 1rem; line-height: 1.15; }
+.dash-note { margin: -.35rem 0 .85rem; }
+.kpis { display: grid; gap: .5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpi { display: flex; flex-direction: column; gap: .5rem; min-width: 0; padding: .6rem .7rem; border-radius: var(--radius-sm); background: var(--card);
+  box-shadow: var(--shadow); color: var(--ink); text-decoration: none; transition: box-shadow .15s; }
+a.kpi:hover { box-shadow: 0 4px 16px rgba(16, 70, 20, .16); }
+a.kpi:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+.kpi-top { display: flex; align-items: flex-start; gap: .6rem; min-width: 0; }
+.kpi-ico { display: flex; flex: none; }
+.kpi-img { width: 34px; height: 34px; border-radius: 10px; }
+.kpi-chip { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--green-soft); color: var(--green-deep); }
+.kpi-body { display: grid; min-width: 0; line-height: 1.2; }
+.kpi-val { font: 700 1.3rem/1.1 var(--font-head); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--green-text); }
+.kpi-val small { margin-left: .25rem; font-size: .72rem; font-weight: 500; letter-spacing: 0; color: var(--muted); }
+.kpi-lbl { margin-top: .12rem; font-size: .8rem; font-weight: 600; color: var(--ink-soft); }
+.kpi-hint { margin-top: .08rem; font-size: .72rem; color: var(--muted); }
+.kpi-bar { height: 5px; margin-top: auto; border-radius: 5px; background: var(--track); overflow: hidden; }
+.kpi-bar i { display: block; height: 100%; border-radius: 5px; background: var(--grad); }
+.kpi-warn { box-shadow: var(--shadow), inset 3px 0 0 var(--yellow); }
+.kpi-warn .kpi-val { color: var(--warn); }
+.kpi-warn .kpi-chip { background: var(--yellow-soft); color: var(--warn); }
+.kpi-cta .kpi-top { align-items: center; }
+.kpi-cta .kpi-lbl { margin: 0; font-size: .86rem; font-weight: 700; color: var(--green-text); }
+
+@media (min-width: 561px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpis.kpis-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rep { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rep li.rep-wide { grid-column: auto; }
+}
+@media (max-width: 560px) { .kpi-wide { grid-column: 1 / -1; } }
+@media (min-width: 1200px) { .kpis.kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Très petits téléphones : cases un peu plus serrées pour que les libellés tiennent */
+@media (max-width: 359px) {
+  .rep li { gap: .4rem; padding: .4rem .45rem; }
+  .rep .rep-img, .rep-chip { width: 24px; height: 24px; }
+  .rep-l { font-size: .7rem; }
+  .kpi { padding: .5rem; }
+  .kpi-top { gap: .45rem; }
+  .kpi-img, .kpi-chip { width: 28px; height: 28px; border-radius: 8px; }
+  .kpi-val { font-size: 1.15rem; }
+  .kpi-lbl { font-size: .74rem; }
+  .kpi-hint { font-size: .68rem; }
+}
