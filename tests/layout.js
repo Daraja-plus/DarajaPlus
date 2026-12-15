@@ -134,11 +134,12 @@ async function scenarioDesktop(browser, r) {
   check(tag + ' : contenu limité à 1120 px', viewWidth <= 1121, Math.round(viewWidth) + ' px');
   const overflow = await horizontalOverflow(page);
   check(tag + ' : pas de défilement horizontal', overflow <= 1, 'débordement ' + overflow + ' px');
-  if (await page.locator('.quick-links').count()) {
-    const cols = await page.$eval('.quick-links', function (el) { return getComputedStyle(el).gridTemplateColumns.split(' ').length; });
-    check(tag + ' : accès rapides sur 3 colonnes', cols === 3, cols + ' colonne(s)');
+  /* Cartes d'indicateurs et d'accès rapides (.kpis) : 3 ou 4 colonnes sur ordinateur */
+  if (await page.locator('.kpis').count()) {
+    const cols = await page.$$eval('.kpis', function (els) { return els.map(function (el) { return getComputedStyle(el).gridTemplateColumns.split(' ').length; }); });
+    check(tag + ' : cartes d’indicateurs sur 3 ou 4 colonnes', cols.every(function (c) { return c === 3 || c === 4; }), cols.join('/') + ' colonne(s)');
   } else {
-    console.log('note ' + tag + ' : pas d’accès rapides affichés sur cette page (données vides simulées)');
+    console.log('note ' + tag + ' : pas de cartes d’indicateurs affichées sur cette page (données vides simulées)');
   }
   await page.screenshot({ path: path.join(OUT, r.role + '-ordinateur.png'), fullPage: true });
   check(tag + ' : aucune erreur JavaScript', errors.length === 0, errors.join(' | '));

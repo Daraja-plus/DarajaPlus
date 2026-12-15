@@ -89,24 +89,23 @@
 
     el.innerHTML = DP.ui.header(p.legal_name || 'Espace partenaire', catLabel(p.category), '', 'partenaire') +
       DP.ui.alert('info', esc(NOTICE) + ' L’inscription partenaire est gratuite.') +
-      DP.ui.card('Votre compte', '<dl class="kv">' +
+      DP.ui.card('Votre compte', '<dl class="kv kv-compact">' +
         '<dt>Statut</dt><dd>' + DP.ui.badge(prof.status) + '</dd>' +
         '<dt>Catégorie</dt><dd>' + esc(catLabel(p.category)) + '</dd>' +
         '<dt>Validé le</dt><dd>' + DP.ui.date(prof.validated_at) + '</dd></dl>') +
-      DP.ui.stats([
-        ['Offres publiées', published, offers.length + ' au total'],
-        ['Demandes envoyées', cons.length, 'Mises en relation demandées'],
-        ['Dossiers reçus', received, 'Validés par l’Administrateur'],
-        ['Dossiers acceptés', accepted, 'Décisions positives'],
-        ['Résultats déclarés', outs.length, 'En attente de vérification']
-      ]) +
-      DP.ui.card('Accès rapides', '<div class="btn-row quick-links">' +
-        '<a class="btn btn-primary" href="#/partenaire/recherche">Projets disponibles</a>' +
-        '<a class="btn btn-outline" href="#/partenaire/dossiers">Mes dossiers</a>' +
-        '<a class="btn btn-outline" href="#/partenaire/offres">Mes offres</a>' +
-        '<a class="btn btn-outline" href="#/partenaire/resultats">Déclarer un résultat</a>' +
-        '<a class="btn btn-outline" href="#/cite">Visiter la Cité 1 DarajaPlus</a>' +
-        '<a class="btn btn-ghost" href="#/messages">Écrire à l’Administrateur</a></div>');
+      DP.ui.kpiGroup('Mon activité', [
+        { label: 'Offres publiées', value: published, hint: offers.length + ' au total', icon: 'coin', href: '#/partenaire/offres' },
+        { label: 'Demandes envoyées', value: cons.length, hint: 'Mises en relation demandées', icon: 'deal', href: '#/partenaire/dossiers' },
+        { label: 'Dossiers reçus', value: received, hint: 'Validés par l’Administrateur', icon: 'folder', href: '#/partenaire/dossiers' },
+        { label: 'Dossiers acceptés', value: accepted, hint: 'Décisions positives', icon: 'check', href: '#/partenaire/dossiers' },
+        { label: 'Résultats déclarés', value: outs.length, hint: 'En attente de vérification', icon: 'chart', href: '#/partenaire/resultats' }
+      ], 3) +
+      DP.ui.quick('Accès rapides', [
+        ['Projets disponibles', '#/partenaire/recherche', 'search', true],
+        ['Déclarer un résultat', '#/partenaire/resultats', 'chart'],
+        ['Visiter la Cité 1 DarajaPlus', '#/cite', 'cite'],
+        ['Écrire à l’Administrateur', '#/messages', 'mail']
+      ]);
     await DP.feed.mount(el);
   }
 

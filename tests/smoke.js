@@ -163,7 +163,10 @@ async function runRole(browser, role, routes, withData) {
   return results;
 }
 
-(async () => {
+/* Le jeu d’essai est réutilisable par d’autres tests (tests/tableaux_roles.js) ; le test de fumée ne se lance que s’il est exécuté directement. */
+module.exports = { PROFILES, FIXTURE, fakeResponse, CORS, SB };
+
+if (require.main === module) (async () => {
   const browser = await chromium.launch();
   let failures = 0;
   for (const withData of [false, true]) {

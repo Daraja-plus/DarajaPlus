@@ -108,23 +108,24 @@
     ]);
     var zone = r[0][0] || {};
     var agents = r[1], bens = r[2], projects = r[3], conns = r[4], carrefours = r[5];
+    var aVerifier = bens.filter(function (b) { return b.status === 'to_verify'; }).length;
     el.innerHTML = ui.header('Tableau de zone', 'Zone : ' + (zone.name || '—') + '. Vous encadrez les Agents et suivez les bénéficiaires de votre zone.') +
-      ui.stats([
-        ['Agents', agents.length + ' / 10', 'Maximum par Hôte'],
-        ['Bénéficiaires', bens.length, 'Dans votre zone'],
-        ['À vérifier', bens.filter(function (b) { return b.status === 'to_verify'; }).length, 'Fiches à contrôler', bens.some(function (b) { return b.status === 'to_verify'; }) ? 'warn' : ''],
-        ['Actifs', bens.filter(function (b) { return b.status === 'active'; }).length, 'Bénéficiaires actifs'],
-        ['Dossiers prêts', projects.filter(function (p) { return p.status === 'ready'; }).length, 'Prêts à présenter'],
-        ['Ponts en cours', conns.filter(function (c) { return CONN_ACTIVE.indexOf(c.status) !== -1; }).length, 'Mises en relation suivies'],
-        ['Carrefours', carrefours.length, 'Dans votre zone']
-      ]) +
-      ui.card('Accès rapides', '<div class="btn-row quick-links">' +
-        '<a class="btn btn-primary" href="#/hote/beneficiaires">Vérifier les bénéficiaires</a>' +
-        '<a class="btn btn-outline" href="#/hote/agents">Mes Agents</a>' +
-        '<a class="btn btn-outline" href="#/hote/dossiers">Dossiers & projets</a>' +
-        '<a class="btn btn-outline" href="#/hote/annonces">Publier une annonce de zone</a>' +
-        '<a class="btn btn-outline" href="#/cite">Visiter la Cité 1 DarajaPlus</a>' +
-        '<a class="btn btn-ghost" href="#/messages">Écrire à l’Administrateur</a></div>');
+      ui.kpiGroup('À suivre', [
+        { label: 'À vérifier', value: aVerifier, hint: 'Fiches à contrôler', icon: 'check', href: '#/hote/beneficiaires?statut=to_verify', tone: aVerifier ? 'warn' : '' },
+        { label: 'Dossiers prêts', value: projects.filter(function (p) { return p.status === 'ready'; }).length, hint: 'Prêts à présenter', icon: 'folder', href: '#/hote/dossiers' },
+        { label: 'Ponts en cours', value: conns.filter(function (c) { return CONN_ACTIVE.indexOf(c.status) !== -1; }).length, hint: 'Mises en relation suivies', icon: 'deal', href: '#/hote/ponts' }
+      ], 3) +
+      ui.kpiGroup('Ma zone', [
+        { label: 'Agents', value: agents.length, max: 10, hint: 'Maximum par Hôte', ico: 'agent', href: '#/hote/agents' },
+        { label: 'Bénéficiaires', value: bens.length, hint: 'Dans votre zone', icon: 'people', href: '#/hote/beneficiaires' },
+        { label: 'Actifs', value: bens.filter(function (b) { return b.status === 'active'; }).length, hint: 'Bénéficiaires actifs', icon: 'user', href: '#/hote/beneficiaires?statut=active' },
+        { label: 'Carrefours', value: carrefours.length, hint: 'Dans votre zone', ico: 'carrefour', href: '#/hote/carrefours' }
+      ], 4) +
+      ui.quick('Accès rapides', [
+        ['Publier une annonce de zone', '#/hote/annonces', 'mail', true],
+        ['Visiter la Cité 1 DarajaPlus', '#/cite', 'cite'],
+        ['Écrire à l’Administrateur', '#/messages', 'mail']
+      ]);
     await DP.feed.mount(el);
   }
 
@@ -304,21 +305,21 @@
     var q = r[0], host = r[1][0], zone = r[2][0] || {};
     var caps = q.caps || {};
     el.innerHTML = ui.header('Mon espace Agent', 'Zone : ' + (zone.name || '—') + ' · Hôte : ' + pname(host)) +
-      ui.stats([
-        ['Bg', q.bg + ' / ' + caps.bg, 'Gamma (maximum)'],
-        ['Bb', q.bb + ' / ' + caps.bb, 'Bêta (maximum)'],
-        ['Ba', q.ba + ' / ' + caps.ba, 'Alpha (maximum)'],
-        ['Total', q.total + ' / ' + caps.total, 'Bénéficiaires rattachés'],
-        ['Publications gratuites', q.free_offers_used + ' / ' + q.free_offers_quota, 'Ce mois-ci']
+      ui.kpiGroup('Mes bénéficiaires', [
+        { label: 'Bénéficiaires Bg', value: q.bg, max: caps.bg, hint: 'Gamma', ico: 'bg', href: '#/agent/beneficiaires?categorie=bg' },
+        { label: 'Bénéficiaires Bb', value: q.bb, max: caps.bb, hint: 'Bêta', ico: 'bb', href: '#/agent/beneficiaires?categorie=bb' },
+        { label: 'Bénéficiaires Ba', value: q.ba, max: caps.ba, hint: 'Alpha', ico: 'ba', href: '#/agent/beneficiaires?categorie=ba' },
+        { label: 'Total rattachés', value: q.total, max: caps.total, hint: 'Tous les bénéficiaires', icon: 'people', href: '#/agent/beneficiaires' },
+        { label: 'Publications gratuites', value: q.free_offers_used, max: q.free_offers_quota, hint: 'Ce mois-ci', icon: 'mail', href: '#/agent/offres' }
+      ], 3) +
+      ui.quick('Accès rapides', [
+        ['Enregistrer un bénéficiaire', '#/agent/beneficiaires/nouveau', 'user', true],
+        ['Catégories à proposer', '#/agent/categories', 'chart'],
+        ['Dossiers & besoins', '#/agent/projets', 'folder'],
+        ['Carrefours', '#/agent/carrefours', 'carrefour'],
+        ['Publier une offre', '#/agent/offres', 'rocket'],
+        ['Visiter la Cité 1 DarajaPlus', '#/cite', 'cite']
       ]) +
-      ui.card('Accès rapides', '<div class="btn-row quick-links">' +
-        '<a class="btn btn-primary" href="#/agent/beneficiaires/nouveau">Enregistrer un bénéficiaire</a>' +
-        '<a class="btn btn-outline" href="#/agent/beneficiaires">Mes bénéficiaires</a>' +
-        '<a class="btn btn-outline" href="#/agent/categories">Catégories à proposer</a>' +
-        '<a class="btn btn-outline" href="#/agent/projets">Dossiers & besoins</a>' +
-        '<a class="btn btn-outline" href="#/agent/carrefours">Carrefours</a>' +
-        '<a class="btn btn-outline" href="#/agent/offres">Publier une offre</a>' +
-        '<a class="btn btn-outline" href="#/cite">Visiter la Cité 1 DarajaPlus</a></div>') +
       ui.card('Rappel', '<p class="small">Un bénéficiaire ne peut être activé que par l’Hôte ou l’Administrateur. Vous préparez la fiche, complétez le dossier et le transmettez à l’équipe.</p>');
     await DP.feed.mount(el);
   }
@@ -708,10 +709,10 @@
     ];
 
     el.innerHTML = ui.header('Catégories à proposer', 'Proposez une catégorie aux bénéficiaires qui vous sont rattachés. Ils acceptent ou refusent. Le code n’est donné qu’à l’acceptation.') +
-      ui.stats(CAT.map(function (c) {
+      ui.kpiGroup('', CAT.map(function (c) {
         var x = q(c[0]);
-        return [catNom(c[0]), x.taken + ' / ' + x.total, placesLeft(x.left), x.left <= 0 ? 'warn' : ''];
-      })) +
+        return { label: catNom(c[0]), value: x.taken, max: x.total, hint: placesLeft(x.left), ico: c[0], tone: x.left <= 0 ? 'warn' : '' };
+      }), 3) +
       ui.alert('info', 'Un Bêta a pour parrain un Gamma de votre Agent. Un Alpha a pour parrain un Bêta de votre Agent. Un Gamma n’a pas de parrain.') +
       ui.card('Bénéficiaires en attente de catégorie', ui.table(columns, waiting, 'Aucun bénéficiaire en attente de catégorie.'));
 

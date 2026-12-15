@@ -624,6 +624,17 @@ a.kpi:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
 .kpi-warn .kpi-chip { background: var(--yellow-soft); color: var(--warn); }
 .kpi-cta .kpi-top { align-items: center; }
 .kpi-cta .kpi-lbl { margin: 0; font-size: .86rem; font-weight: 700; color: var(--green-text); }
+/* Action principale d'un groupe d'accès rapides : carte verte */
+.kpi-primary { background: var(--grad); box-shadow: 0 4px 14px rgba(16, 70, 20, .25); }
+.kpi-primary .kpi-lbl { color: var(--on-green); }
+.kpi-primary .kpi-chip { background: rgba(255, 255, 255, .22); color: var(--on-green); }
+a.kpi-primary:hover { box-shadow: 0 6px 18px rgba(16, 70, 20, .32); }
+a.kpi-primary:focus-visible { outline-color: var(--yellow); }
+.card-body > .dash-group:last-child { margin-bottom: 0; }
+/* Fiche de renseignements courte : l'intitulé à gauche, la valeur à droite, même sur téléphone */
+.shell .kv.kv-compact { grid-template-columns: max-content minmax(0, 1fr); gap: .35rem .9rem; align-items: center; }
+.shell .kv.kv-compact dt { margin: 0; font-size: .85rem; }
+.kv-compact dd { overflow-wrap: anywhere; }
 
 @media (min-width: 561px) {
   .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -631,7 +642,8 @@ a.kpi:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
   .rep { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .rep li.rep-wide { grid-column: auto; }
 }
-@media (max-width: 560px) { .kpi-wide { grid-column: 1 / -1; } }
+/* Téléphone : deux colonnes ; une dernière carte seule occupe toute la largeur (pas de trou) */
+@media (max-width: 560px) { .kpi-wide, .kpis > .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 1200px) { .kpis.kpis-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* Très petits téléphones : cases un peu plus serrées pour que les libellés tiennent */
 @media (max-width: 359px) {
@@ -644,4 +656,8 @@ a.kpi:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
   .kpi-val { font-size: 1.15rem; }
   .kpi-lbl { font-size: .74rem; }
   .kpi-hint { font-size: .68rem; }
+  /* Cartes-liens : l'icône passe au-dessus du libellé pour que les mots longs (« l'Administrateur ») tiennent */
+  .kpi-cta .kpi-top { flex-direction: column; align-items: flex-start; gap: .3rem; }
 }
+/* Garde-fou : un mot trop long se coupe plutôt que de faire déborder la page */
+.kpi-body > * { min-width: 0; overflow-wrap: break-word; }

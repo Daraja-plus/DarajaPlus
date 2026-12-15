@@ -242,7 +242,7 @@ async function verifier(browser, cas) {
     const vue = document.querySelector('#view');
     return {
       texte: vue ? vue.textContent : '',
-      stats: Array.from(document.querySelectorAll('#view .stat-value')).map((s) => s.textContent.trim()),
+      stats: Array.from(document.querySelectorAll('#view .kpi-val')).map((s) => s.textContent.trim()),
       entetes: Array.from(document.querySelectorAll('#view th')).map((th) => th.textContent.trim()),
       boutons: document.querySelectorAll('button[data-publie]').length,
       debordement: document.documentElement.scrollWidth - document.documentElement.clientWidth

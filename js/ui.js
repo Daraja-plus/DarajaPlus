@@ -157,16 +157,19 @@
 
   /* Carte d'indicateur compacte (tableau de bord de l'Administrateur) : icône, valeur, libellé, aide et jauge facultative.
      item : { label, value?, hint?, max?, tone?, ico?, svg?, href?, wide? }
-       ico  = l'un des treize repères (assets/icons) ; svg = dessin en ligne de DP.icon ; sans valeur : carte-lien simple.
+       icon = repère illustré (assets/icons) ou dessin en ligne de DP.icon ; sans valeur : carte-lien simple ; primary = action principale (carte verte).
        max  = capacité prévue : affiche « valeur / max » et une jauge ; tone « warn » = élément à traiter ; href = la carte devient un lien. */
   function kpi(i) {
     var val = i.value === undefined || i.value === null ? null : i.value;
     var max = Number(i.max) || 0;
     var n = Number(val) || 0;
     var pct = max ? Math.min(100, Math.max(n > 0 ? 2 : 0, Math.round(n * 1000 / max) / 10)) : 0;
-    var image = i.ico ? ico(i.ico, 34, '', 'kpi-img')
-      : '<span class="kpi-chip">' + (DP.icon ? DP.icon(i.svg || 'bars', 20) : '') + '</span>';
-    var cls = 'kpi' + (i.tone === 'warn' ? ' kpi-warn' : '') + (val === null ? ' kpi-cta' : '') + (i.wide ? ' kpi-wide' : '');
+    /* « icon » accepte un repère illustré ou un dessin en ligne ; « ico » et « svg » restent acceptés. */
+    var icoName = i.ico || (i.icon && ICO_NAMES.indexOf(i.icon) !== -1 ? i.icon : '');
+    var svgName = i.svg || (!icoName && i.icon) || 'bars';
+    var image = icoName ? ico(icoName, 34, '', 'kpi-img')
+      : '<span class="kpi-chip">' + (DP.icon ? DP.icon(svgName, 20) : '') + '</span>';
+    var cls = 'kpi' + (i.tone === 'warn' ? ' kpi-warn' : '') + (val === null ? ' kpi-cta' : '') + (i.primary ? ' kpi-primary' : '') + (i.wide ? ' kpi-wide' : '');
     var inner = '<span class="kpi-top"><span class="kpi-ico">' + image + '</span><span class="kpi-body">' +
       (val === null ? '' : '<span class="kpi-val">' + esc(val) + (max ? '<small>/ ' + esc(max.toLocaleString('fr-FR').replace(/[\u00a0\u202f]/g, '\u00a0')) + '</small>' : '') + '</span>') +
       '<span class="kpi-lbl">' + esc(i.label) + '</span>' +
@@ -177,8 +180,15 @@
 
   /* Un groupe de cartes d'indicateurs sous un titre ; « cols » = 3 ou 4 : nombre de colonnes sur grand écran. */
   function kpiGroup(title, items, cols) {
-    return '<section class="dash-group"><h2 class="dash-title">' + esc(title) + '</h2>' +
+    return '<section class="dash-group">' + (title ? '<h2 class="dash-title">' + esc(title) + '</h2>' : '') +
       '<div class="kpis kpis-' + (cols || 3) + '">' + items.map(kpi).join('') + '</div></section>';
+  }
+
+  /* Accès rapides : cartes-liens compactes. items : [libellé, adresse, icône, action principale ?] */
+  function quick(title, items, cols) {
+    return kpiGroup(title || 'Accès rapides', items.map(function (x) {
+      return { label: x[0], href: x[1], icon: x[2], primary: !!x[3] };
+    }), cols || 3);
   }
 
   /* columns: [{label, render(row) -> html, key?, cls?}] */
@@ -311,7 +321,7 @@
     esc: esc, money: money, date: date, dateTime: dateTime, errMsg: errMsg, duration: duration, usdOf: usdOf,
     badge: badge, categoryBadge: categoryBadge,
     ico: ico, tile: tile, roleChip: roleChip, roleIcoName: roleIcoName,
-    header: header, card: card, stat: stat, stats: stats, kpi: kpi, kpiGroup: kpiGroup, table: table, empty: empty,
+    header: header, card: card, stat: stat, stats: stats, kpi: kpi, kpiGroup: kpiGroup, quick: quick, table: table, empty: empty,
     alert: alert, loading: loading, errorBox: errorBox,
     field: field, formData: formData, bindForm: bindForm,
     toast: toast, modal: modal, confirm: confirmBox

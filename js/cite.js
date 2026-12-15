@@ -198,11 +198,11 @@
     var occupes = lignes.filter(function (e) { return e.statut === 'occupe'; }).length;
     var registre = [];
     var haut = ui.header(titre, intro(role)) +
-      (admin ? ui.stats([
-        ['Établissements', lignes.length, 'Cité 1'],
-        ['Occupés', occupes, 'Avec un propriétaire'],
-        ['Libres', lignes.length - occupes, 'Disponibles']
-      ]) : '');
+      (admin ? ui.kpiGroup('', [
+        { label: 'Établissements', value: lignes.length, hint: 'Cité 1', ico: 'cite' },
+        { label: 'Occupés', value: occupes, hint: 'Avec un propriétaire', icon: 'user' },
+        { label: 'Libres', value: lignes.length - occupes, hint: 'Disponibles', icon: 'check' }
+      ], 3) : '');
     el.innerHTML = haut + '<div class="cite-zones">' + zones.map(function (z) { return zoneHtml(z, admin, registre); }).join('') + '</div>';
     courant = { el: el, admin: admin, lignes: lignes, registre: registre };
 

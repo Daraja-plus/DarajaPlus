@@ -180,27 +180,27 @@
       '<div class="btn-row"><a class="btn btn-blue" href="#/espace/entreprises">Présenter mon activité</a></div>');
 
     el.innerHTML = ui.header('Bonjour ' + (b.prenom || '') + ' !', statusText, '', ui.roleIcoName('beneficiary', b.category)) + step + presentation + activite + etablissementCard(etabs) + (besoins ? besoinsCard(etabs, besoins) : '') +
-      ui.card(null, '<dl class="kv">' +
+      ui.card(null, '<dl class="kv kv-compact">' +
         '<dt>Identifiant</dt><dd><strong>' + esc(pr.identifiant || '—') + '</strong></dd>' +
         '<dt>Code</dt><dd>' + esc(b.code || 'Attribué quand votre catégorie est acceptée') + '</dd>' +
         '<dt>Catégorie</dt><dd>' + esc(catLabel(b.category)) + '</dd>' +
         '<dt>Statut</dt><dd>' + ui.badge(b.status) + '</dd>' +
         '<dt>Votre Agent</dt><dd>' + esc(agent ? pname(agent) + (agent.code ? ' (' + agent.code + ')' : '') : 'Pas encore affecté') + '</dd></dl>') +
-      ui.stats([
-        ['Projets et besoins', projects.length, projects.filter(function (p) { return p.status === 'ready'; }).length + ' prêt(s) à présenter'],
-        ['Dossiers suivis', conns.length, conns.filter(function (c) { return c.status === 'approved_admin'; }).length ? 'Un consentement vous est demandé' : 'Mises en relation'],
-        ['Pièces déposées', docs.length, 'Dans votre espace'],
-        ['Carrefours', memb.filter(function (m) { return m.status === 'accepted'; }).length, 'Adhésions acceptées']
-      ]) +
-      ui.card('Accès rapides', '<div class="btn-row quick-links">' +
-        '<a class="btn btn-primary" href="#/espace/categorie">Ma catégorie</a>' +
-        '<a class="btn btn-outline" href="#/espace/entreprises">Mes entreprises</a>' +
-        '<a class="btn btn-outline" href="#/espace/projets">Mes projets et besoins</a>' +
-        '<a class="btn btn-outline" href="#/espace/dossiers">Mes dossiers</a>' +
-        '<a class="btn btn-outline" href="#/espace/opportunites">Opportunités</a>' +
-        '<a class="btn btn-outline" href="#/espace/etablissements">Voir les autres établissements</a>' +
-        '<a class="btn btn-outline" href="#/espace/profil">Mon profil et mes pièces</a>' +
-        '<a class="btn btn-ghost" href="#/messages">Écrire à l’Administrateur</a></div>');
+      ui.kpiGroup('Mon activité', [
+        { label: 'Projets et besoins', value: projects.length, hint: projects.filter(function (p) { return p.status === 'ready'; }).length + ' prêt(s) à présenter', icon: 'rocket', href: '#/espace/projets' },
+        { label: 'Dossiers suivis', value: conns.length, hint: conns.filter(function (c) { return c.status === 'approved_admin'; }).length ? 'Un consentement vous est demandé' : 'Mises en relation', icon: 'deal', href: '#/espace/dossiers',
+          tone: conns.some(function (c) { return c.status === 'approved_admin'; }) ? 'warn' : '' },
+        { label: 'Pièces déposées', value: docs.length, hint: 'Dans votre espace', icon: 'folder', href: '#/espace/profil' },
+        { label: 'Carrefours', value: memb.filter(function (m) { return m.status === 'accepted'; }).length, hint: 'Adhésions acceptées', icon: 'carrefour', href: '#/espace/carrefours' }
+      ], 4) +
+      ui.quick('Accès rapides', [
+        ['Ma catégorie', '#/espace/categorie', 'chart', true],
+        ['Mes entreprises', '#/espace/entreprises', 'store'],
+        ['Opportunités', '#/espace/opportunites', 'trend'],
+        ['Voir les autres établissements', '#/espace/etablissements', 'cite'],
+        ['Mon profil et mes pièces', '#/espace/profil', 'user'],
+        ['Écrire à l’Administrateur', '#/messages', 'mail']
+      ]);
     el.querySelectorAll('form[data-etab-form]').forEach(function (f) {
       f.addEventListener('submit', async function (ev) {
         ev.preventDefault();

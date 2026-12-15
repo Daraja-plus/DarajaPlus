@@ -1045,10 +1045,10 @@
           return '<button class="btn btn-sm btn-outline" type="button" data-confirm="' + esc(p.id) + '">Confirmer la réception</button>';
         } }
       ], orders, 'Aucune commande de visibilité pour le moment.')) +
-      ui.card('Commissions simulées', ui.stats([
-        ['Total simulé (FC)', ui.money(sumFc, 'FC'), 'Simulation'],
-        ['Total simulé (USD)', ui.money(sumUsd, 'USD'), 'Simulation']
-      ]) + ui.table([
+      ui.card('Commissions simulées', ui.kpiGroup('', [
+        { label: 'Total simulé (FC)', value: ui.money(sumFc, 'FC'), hint: 'Simulation', icon: 'coin' },
+        { label: 'Total simulé (USD)', value: ui.money(sumUsd, 'USD'), hint: 'Simulation', icon: 'coin' }
+      ], 3) + ui.table([
         { label: 'Base', cls: 'num', render: function (c) { return ui.money(c.base_amount, c.currency); } },
         { label: 'Taux total', cls: 'num', render: function (c) { return pct(c.rate_total); } },
         { label: 'Commission', cls: 'num', render: function (c) { return ui.money(c.amount_total, c.currency); } },
