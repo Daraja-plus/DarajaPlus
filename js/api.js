@@ -99,10 +99,22 @@
   }
 
   /* ---- Fichiers : buckets privés « documents » (pièces) et « visuels » (photos, logos) ---- */
+  /* Certains téléphones n'indiquent pas le type du fichier : on le déduit alors de l'extension,
+     car le serveur n'accepte que PDF, JPEG, PNG, DOC et DOCX dans le bucket des pièces. */
+  var MIME_PAR_EXTENSION = {
+    pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png',
+    doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  };
+  function mimeOf(file) {
+    if (file.type) return file.type;
+    var m = /\.([a-z0-9]+)$/i.exec(file.name || '');
+    return (m && MIME_PAR_EXTENSION[m[1].toLowerCase()]) || 'application/octet-stream';
+  }
   function uploadTo(bucket, path, file) {
     return call('POST', base() + '/storage/v1/object/' + bucket + '/' + encodeURI(path), {
       body: file, raw: true,
-      headers: { 'Content-Type': file.type || 'application/octet-stream', 'x-upsert': 'false' }
+      headers: { 'Content-Type': mimeOf(file), 'x-upsert': 'false' }
     });
   }
   async function signedUrlFor(bucket, path, seconds) {
