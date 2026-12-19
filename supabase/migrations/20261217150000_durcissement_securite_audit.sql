@@ -2,7 +2,9 @@
 --
 -- Aucune règle métier n'est modifiée : cette migration ne fait que resserrer des droits qui étaient plus
 -- larges que ce que l'application utilise (défense en profondeur). Chaque point est détaillé ci-dessous.
--- À appliquer en production seulement après accord du promoteur.
+-- Appliquée en production le 18 déc. 2026 (version 20261218051223), après accord du promoteur, puis
+-- vérifiée : état de la base relu, 14 tests fonctionnels annulés après coup (visiteur, bénéficiaire,
+-- Hôtes des 5 zones, propriétaires d'établissement, Administrateur). Ne pas la rejouer.
 
 -- 1. Fichiers : limites côté serveur (jusqu'ici seulement côté navigateur, donc contournables).
 --    Mêmes règles que le formulaire : 10 Mo ; PDF, JPG, PNG, DOC, DOCX.
