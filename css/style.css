@@ -661,3 +661,204 @@ a.kpi-primary:focus-visible { outline-color: var(--yellow); }
 }
 /* Garde-fou : un mot trop long se coupe plutôt que de faire déborder la page */
 .kpi-body > * { min-width: 0; overflow-wrap: break-word; }
+
+/* ==========================================================================
+   Rendu 3D — espace Administrateur
+   Actif seulement quand <body> porte « fx3d » (liste ROLES_3D dans js/app.js ; pour un autre espace, ajouter son rôle).
+   Principe : la lumière vient d'en haut à gauche. Chaque élément a un dessus clair (liseré blanc), une tranche
+   (ombres pleines empilées) et une ombre portée douce. Au repos rien ne bouge ; l'inclinaison des tuiles à la souris
+   est dans js/fx3d.js. Sans animation si la personne l'a demandé (bas de cette section).
+   ========================================================================== */
+body.fx3d {
+  --edge: #CBE0C3;                 /* tranche des cartes et des tuiles */
+  --edge-deep: #B5CFAC;
+  --lift: rgba(16, 70, 20, .30);   /* ombre portée */
+  --lift-soft: rgba(16, 70, 20, .16);
+  --raise: linear-gradient(180deg, #FFFFFF 0%, #F4FAF0 100%);
+  background:
+    radial-gradient(900px 520px at 8% -8%, #FFFFFF 0%, rgba(255, 255, 255, 0) 62%),
+    radial-gradient(760px 480px at 100% 0%, #DDF0D3 0%, rgba(221, 240, 211, 0) 60%),
+    var(--bg);
+  background-repeat: no-repeat;
+}
+
+/* ----- Barre du haut, menu latéral ----- */
+body.fx3d .topbar { box-shadow: 0 2px 0 #E1EEDA, 0 3px 0 #D3E5CB, 0 14px 22px -14px var(--lift); }
+body.fx3d .icon-btn, body.fx3d .round-btn { background: linear-gradient(180deg, #FFFFFF, var(--tint)); box-shadow: inset 0 1px 0 #fff, 0 3px 0 var(--edge-deep), 0 7px 9px -5px var(--lift); transition: transform .12s, box-shadow .12s, background-color .2s; }
+body.fx3d .icon-btn:active, body.fx3d .round-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff, 0 1px 0 var(--edge-deep), 0 2px 4px -2px var(--lift); }
+body.fx3d .sidebar { background: linear-gradient(90deg, #FFFFFF 0%, #FAFDF8 100%); box-shadow: 2px 0 0 #E1EEDA, 3px 0 0 #D3E5CB, 14px 0 24px -16px var(--lift); }
+body.fx3d .side-nav a { transition: transform .15s, box-shadow .15s, background-color .2s, color .2s; }
+body.fx3d .side-nav a:hover { box-shadow: 0 2px 0 #D5E6CE; }
+body.fx3d .side-nav a.active { background: linear-gradient(180deg, #FFFFFF, #E4F2DD); box-shadow: inset 0 1px 0 #fff, inset 4px 0 0 var(--green), 0 2px 0 #C3DABB, 0 8px 12px -8px var(--lift); }
+body.fx3d .nav-ico, body.fx3d .kpi-img, body.fx3d .rep-img { box-shadow: 0 2px 0 rgba(10, 60, 15, .22), 0 7px 9px -4px rgba(16, 70, 20, .5); }
+
+/* ----- Bandeau de titre : bombé, avec sa tranche et deux sphères en transparence ----- */
+body.fx3d .page-head {
+  isolation: isolate; overflow: hidden;
+  background: radial-gradient(120% 150% at 12% 0%, #22A82C 0%, rgba(34, 168, 44, 0) 58%), var(--grad);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3), inset 0 -6px 0 rgba(0, 0, 0, .14), 0 4px 0 #0A4F11, 0 16px 24px -10px rgba(15, 109, 23, .6);
+}
+body.fx3d .page-head::before, body.fx3d .page-head::after {
+  content: ''; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .1) 42%, rgba(255, 255, 255, .02) 72%);
+  box-shadow: inset -10px -12px 22px rgba(0, 40, 8, .22);
+}
+body.fx3d .page-head::before { width: 190px; height: 190px; right: -48px; top: -70px; }
+body.fx3d .page-head::after { width: 96px; height: 96px; right: 110px; bottom: -44px; opacity: .8; }
+body.fx3d .back-btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 0 rgba(0, 0, 0, .2); }
+
+/* ----- Cartes : tranche + ombre portée ----- */
+body.fx3d .card {
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBFEF9 100%);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 0 var(--edge), 0 2px 0 var(--edge), 0 3px 0 var(--edge-deep), 0 16px 24px -12px var(--lift), 0 2px 6px var(--lift-soft);
+}
+body.fx3d .card-head { box-shadow: 0 1px 0 #fff; }
+/* Trait vert des titres : devient une petite barre en relief */
+body.fx3d .card-head h2, body.fx3d .dash-title { position: relative; border-left: 0; padding-left: .85rem; }
+body.fx3d .card-head h2::before, body.fx3d .dash-title::before {
+  content: ''; position: absolute; left: 0; top: .02em; bottom: .02em; width: 6px; border-radius: 6px;
+  background: linear-gradient(90deg, #2DBB35, #0F6D17); box-shadow: 1px 0 0 rgba(255, 255, 255, .7), 2px 3px 4px rgba(16, 70, 20, .35);
+}
+
+/* ----- Tuiles : indicateurs, répartition, statistiques ----- */
+body.fx3d .kpi, body.fx3d .rep li, body.fx3d .stat {
+  position: relative; isolation: isolate; background: var(--raise);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 var(--edge), 0 3px 0 var(--edge-deep), 0 12px 16px -9px var(--lift);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .25s;
+}
+body.fx3d .kpi > *, body.fx3d .rep li > *, body.fx3d .stat > * { position: relative; z-index: 1; }
+/* Reflet qui suit le pointeur */
+body.fx3d .kpi::after, body.fx3d .rep li::after, body.fx3d .stat::after {
+  content: ''; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .2s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, .85), rgba(255, 255, 255, 0) 58%);
+}
+body.fx3d .is-tilting {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-3px); transform-style: preserve-3d;
+  transition: transform .08s linear, box-shadow .2s;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 var(--edge), 0 3px 0 var(--edge-deep), var(--sx, 0px) calc(16px + var(--sy, 0px)) 22px -8px var(--lift);
+}
+body.fx3d .is-tilting::after { opacity: 1; }
+body.fx3d .is-tilting:active { transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(1px); }
+/* Les éléments de la tuile se détachent du fond pendant l'inclinaison */
+body.fx3d .kpi-ico, body.fx3d .rep-img, body.fx3d .rep-chip, body.fx3d .kpi-val, body.fx3d .rep-n, body.fx3d .stat-value,
+body.fx3d .kpi-lbl, body.fx3d .rep-l { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+body.fx3d .is-tilting .kpi-ico, body.fx3d .is-tilting .rep-img, body.fx3d .is-tilting .rep-chip { transform: translateZ(30px); }
+body.fx3d .is-tilting .kpi-val, body.fx3d .is-tilting .rep-n, body.fx3d .is-tilting .stat-value { transform: translateZ(22px); }
+body.fx3d .is-tilting .kpi-lbl, body.fx3d .is-tilting .rep-l { transform: translateZ(10px); }
+/* Appui (doigt ou clic) : la tuile s'enfonce */
+body.fx3d a.kpi:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff, 0 0 0 var(--edge), 0 1px 0 var(--edge-deep), 0 3px 6px -3px var(--lift); }
+body.fx3d a.kpi:hover { box-shadow: inset 0 1px 0 #fff, 0 2px 0 var(--edge), 0 3px 0 var(--edge-deep), 0 16px 22px -9px var(--lift); }
+/* Pastilles d'icônes */
+body.fx3d .kpi-chip, body.fx3d .rep-chip {
+  background: linear-gradient(145deg, #FFFFFF 0%, #D9EFD2 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(16, 70, 20, .1), 0 2px 0 var(--edge-deep), 0 7px 9px -4px rgba(16, 70, 20, .45);
+}
+/* À traiter : jaune, avec sa barre sur le côté */
+body.fx3d .kpi-warn { box-shadow: inset 4px 0 0 var(--yellow), inset 0 1px 0 #fff, 0 2px 0 var(--edge), 0 3px 0 var(--edge-deep), 0 12px 16px -9px var(--lift); }
+body.fx3d .kpi-warn .kpi-chip { background: linear-gradient(145deg, #FFFBE0 0%, #FFE766 100%); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgba(120, 90, 0, .14), 0 2px 0 #D9B400, 0 7px 9px -4px rgba(150, 110, 0, .5); }
+/* Tuiles vertes (action principale, total) : brillantes */
+body.fx3d .kpi-primary, body.fx3d .rep li.rep-total {
+  background: linear-gradient(160deg, #22A82C 0%, #168419 46%, #0F6D17 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -3px 0 rgba(0, 0, 0, .14), 0 3px 0 #0A4F11, 0 4px 0 #083F0E, 0 14px 20px -8px rgba(15, 109, 23, .6);
+}
+body.fx3d .kpi-primary::before, body.fx3d .rep li.rep-total::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 50%; z-index: 0; pointer-events: none;
+  border-radius: inherit; border-bottom-left-radius: 50% 22%; border-bottom-right-radius: 50% 22%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .04));
+}
+body.fx3d .kpi-primary .kpi-chip, body.fx3d .rep-total .rep-chip { background: linear-gradient(145deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .12)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 2px 0 rgba(0, 0, 0, .18), 0 6px 8px -4px rgba(0, 0, 0, .35); }
+body.fx3d a.kpi-primary:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 -3px 0 rgba(0, 0, 0, .14), 0 3px 0 #0A4F11, 0 4px 0 #083F0E, 0 18px 24px -8px rgba(15, 109, 23, .65); }
+body.fx3d a.kpi-primary:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 #0A4F11, 0 1px 0 #083F0E, 0 3px 6px -3px rgba(15, 109, 23, .6); }
+/* Barres de progression : rail creusé, remplissage bombé */
+body.fx3d .kpi-bar { box-shadow: inset 0 1px 2px rgba(16, 70, 20, .28); }
+body.fx3d .kpi-bar i { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 1px 1px rgba(16, 70, 20, .3); }
+
+/* ----- Boutons : touches en relief qui s'enfoncent ----- */
+body.fx3d .btn {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 3px 0 #C9DDC1, 0 7px 10px -5px var(--lift);
+  transition: transform .12s, box-shadow .12s, background-color .2s, border-color .2s, filter .2s;
+}
+body.fx3d .btn:disabled { box-shadow: 0 2px 0 rgba(0, 0, 0, .06); }
+body.fx3d .btn-ghost, body.fx3d .btn-ghost:hover:not(:disabled), body.fx3d .btn-ghost:active:not(:disabled) { box-shadow: none; }
+body.fx3d .btn-ghost:active:not(:disabled) { transform: none; }
+body.fx3d .btn-outline { box-shadow: 0 3px 0 rgba(24, 134, 32, .28), 0 7px 10px -6px var(--lift); }
+body.fx3d .btn-primary { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 4px 0 #0A4F11, 0 10px 14px -6px rgba(15, 109, 23, .55); }
+body.fx3d .btn-primary:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 4px 0 #0A4F11, 0 14px 18px -6px rgba(15, 109, 23, .6); }
+body.fx3d .btn-accent { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(120, 90, 0, .12), 0 4px 0 #C9A400, 0 10px 14px -6px rgba(150, 110, 0, .5); }
+body.fx3d .btn-accent:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -2px 0 rgba(120, 90, 0, .12), 0 4px 0 #C9A400, 0 14px 18px -6px rgba(150, 110, 0, .55); }
+body.fx3d .btn-danger { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 0 #8E1F26, 0 10px 14px -6px rgba(142, 31, 38, .5); }
+body.fx3d .btn-orange { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 0 #8A2F08, 0 10px 14px -6px rgba(138, 47, 8, .5); }
+body.fx3d .btn-blue { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 4px 0 #14378F, 0 10px 14px -6px rgba(20, 55, 143, .5); }
+/* Boutons du bandeau vert */
+body.fx3d .page-head .btn { box-shadow: 0 3px 0 rgba(0, 0, 0, .22); }
+body.fx3d .page-head .btn-primary { box-shadow: inset 0 -2px 0 rgba(15, 109, 23, .14), 0 4px 0 rgba(0, 0, 0, .25), 0 10px 14px -6px rgba(0, 0, 0, .3); }
+body.fx3d .page-head .btn-primary:hover:not(:disabled) { box-shadow: 0 4px 0 #C9A400, 0 10px 14px -6px rgba(0, 0, 0, .3); }
+body.fx3d .page-head .btn-accent { box-shadow: inset 0 -2px 0 rgba(120, 90, 0, .12), 0 4px 0 #C9A400, 0 10px 14px -6px rgba(0, 0, 0, .3); }
+body.fx3d .page-head .btn-ghost { box-shadow: none; }
+
+/* ----- Champs creusés, onglets en bac, pastilles biseautées ----- */
+body.fx3d .input { background: linear-gradient(180deg, #F4F9F1 0%, #FFFFFF 45%); border-color: #9DB899; box-shadow: inset 0 2px 4px rgba(16, 70, 20, .14), 0 1px 0 #fff; }
+body.fx3d .input:focus { box-shadow: inset 0 2px 4px rgba(16, 70, 20, .1), 0 0 0 4px rgba(27, 138, 31, .12); }
+body.fx3d .tabs { box-shadow: inset 0 2px 5px rgba(16, 70, 20, .2), 0 1px 0 #fff; }
+body.fx3d .tabs a, body.fx3d .tabs button { transition: color .2s, background-color .2s, box-shadow .15s, transform .12s; }
+body.fx3d .tabs a.active, body.fx3d .tabs button.active { background: linear-gradient(180deg, #FFFFFF, #EEF7E9); box-shadow: inset 0 1px 0 #fff, 0 2px 0 #C3DABB, 0 7px 10px -5px var(--lift); }
+body.fx3d .badge { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 1px 0 rgba(16, 70, 20, .18); }
+body.fx3d .count { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 2px 0 #C9A400; }
+body.fx3d .alert { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 2px 0 rgba(0, 0, 0, .06); }
+body.fx3d .modal { box-shadow: inset 0 1px 0 #fff, 0 3px 0 var(--edge-deep), 0 34px 60px -20px rgba(10, 23, 19, .55); }
+body.fx3d .bubble { box-shadow: inset 0 1px 0 #fff, 0 2px 0 var(--edge), 0 6px 8px -5px var(--lift-soft); }
+body.fx3d .bubble.me { box-shadow: inset 0 1px 0 #fff, 0 2px 0 #B5D6AC, 0 6px 8px -5px var(--lift-soft); }
+
+/* ----- Tableaux : en-tête biseauté, ligne survolée marquée ----- */
+body.fx3d .table thead th { background: linear-gradient(180deg, #F8FCF5, #EDF6E8); box-shadow: inset 0 1px 0 #fff; }
+@media (min-width: 721px) {
+  body.fx3d .table tbody tr:hover td:first-child { box-shadow: inset 4px 0 0 var(--green); }
+}
+@media (max-width: 720px) {
+  /* Sur téléphone, chaque ligne est une petite carte en relief */
+  body.fx3d .table tr { background: var(--raise); box-shadow: inset 0 1px 0 #fff, 0 2px 0 var(--edge), 0 3px 0 var(--edge-deep), 0 10px 14px -9px var(--lift); }
+}
+
+/* ----- Téléphone : barre du bas flottante, menu ----- */
+@media (max-width: 860px) {
+  body.fx3d .tabbar { background: linear-gradient(180deg, #FFFFFF, #F6FBF3); box-shadow: inset 0 1px 0 #fff, 0 -2px 0 #E1EEDA, 0 -16px 26px -12px var(--lift); }
+  body.fx3d .tabbar .ico { transition: transform .2s cubic-bezier(.2, .8, .2, 1), filter .2s; }
+  body.fx3d .tabbar [aria-current="page"] .ico { transform: translateY(-5px) scale(1.15); filter: drop-shadow(0 6px 3px rgba(24, 134, 32, .4)); }
+  body.fx3d .tabbar [aria-current="page"]::after { height: 5px; background: linear-gradient(180deg, #2DBB35, #0F6D17); box-shadow: 0 2px 0 #0A4F11, 0 5px 6px rgba(15, 109, 23, .4); }
+  body.fx3d .tabbar > *:active .ico { transform: translateY(1px) scale(.95); }
+  body.fx3d .sheet { box-shadow: inset 0 1px 0 #fff, 0 -3px 0 var(--edge-deep); }
+  body.fx3d .sheet-nav a { background: var(--raise); box-shadow: inset 0 1px 0 #fff, 0 2px 0 var(--edge), 0 6px 8px -5px var(--lift); transition: transform .12s, box-shadow .12s; }
+  body.fx3d .sheet-nav a:active { transform: translateY(2px); box-shadow: inset 0 1px 0 #fff, 0 0 0 var(--edge), 0 1px 2px var(--lift-soft); }
+  body.fx3d .sheet-nav a.active { background: linear-gradient(180deg, #FFFFFF, #E4F2DD); box-shadow: inset 0 0 0 1.5px var(--green), inset 0 1px 0 #fff, 0 2px 0 #C3DABB, 0 6px 8px -5px var(--lift); }
+  /* Bandeau : sphères un peu plus petites */
+  body.fx3d .page-head::before { width: 150px; height: 150px; right: -44px; top: -60px; }
+  body.fx3d .page-head::after { width: 72px; height: 72px; right: 70px; bottom: -34px; }
+}
+
+/* ----- Survol à la souris seulement (pas de « survol collé » sur téléphone) ----- */
+@media (hover: hover) and (pointer: fine) {
+  body.fx3d .side-nav a:hover { transform: translateX(3px); }
+  body.fx3d .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 4px 0 #BDD5B4, 0 11px 14px -6px var(--lift); }
+  body.fx3d .btn-primary:hover:not(:disabled) { transform: translateY(-1px); }
+  body.fx3d .btn-accent:hover:not(:disabled) { transform: translateY(-1px); }
+  body.fx3d .btn-ghost:hover:not(:disabled) { transform: none; }
+  body.fx3d .btn-outline:hover:not(:disabled) { box-shadow: 0 4px 0 rgba(24, 134, 32, .3), 0 11px 14px -6px var(--lift); }
+  body.fx3d .btn-danger:hover:not(:disabled), body.fx3d .btn-orange:hover:not(:disabled), body.fx3d .btn-blue:hover:not(:disabled) { transform: translateY(-1px); }
+  body.fx3d .page-head .btn:hover:not(:disabled) { transform: translateY(-1px); }
+}
+
+/* ----- Appui : doit venir après le survol (même poids, le dernier gagne) ----- */
+body.fx3d .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 0 #C9DDC1, 0 1px 3px var(--lift-soft); }
+body.fx3d .btn-primary:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 0 0 #0A4F11, 0 1px 3px rgba(15, 109, 23, .4); }
+body.fx3d .btn-accent:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 0 0 #C9A400, 0 1px 3px rgba(150, 110, 0, .4); }
+body.fx3d .btn-danger:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 #8E1F26, 0 1px 3px rgba(142, 31, 38, .4); }
+body.fx3d .btn-orange:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 #8A2F08, 0 1px 3px rgba(138, 47, 8, .4); }
+body.fx3d .btn-blue:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 0 0 #14378F, 0 1px 3px rgba(20, 55, 143, .4); }
+body.fx3d .page-head .btn:active:not(:disabled) { box-shadow: 0 0 0 rgba(0, 0, 0, .22); }
+body.fx3d .btn-ghost:active:not(:disabled) { transform: none; box-shadow: none; }
+
+/* ----- Moins d'animations : le relief reste, rien ne bouge ----- */
+@media (prefers-reduced-motion: reduce) {
+  body.fx3d *, body.fx3d *::before, body.fx3d *::after { transition: none !important; animation: none !important; }
+  body.fx3d .is-tilting, body.fx3d .side-nav a:hover, body.fx3d .btn:hover:not(:disabled), body.fx3d .tabbar [aria-current="page"] .ico { transform: none !important; }
+}

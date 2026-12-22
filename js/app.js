@@ -552,8 +552,18 @@
       '<div class="small muted">Inscription gratuite pour les bénéficiaires et les partenaires. République démocratique du Congo.</div></div></footer>';
   }
 
+  /* Rendu 3D (relief, perspective, inclinaison au survol) : réservé aux rôles listés ici.
+     Pour l'étendre à un autre espace, ajouter son rôle à cette liste (admin, host, agent, beneficiary, partner). */
+  var ROLES_3D = ['admin'];
+  function setRendu3D(role) {
+    var b = document.body;
+    if (role) b.setAttribute('data-role', role); else b.removeAttribute('data-role');
+    b.classList.toggle('fx3d', !!role && ROLES_3D.indexOf(role) !== -1);
+  }
+
   /* Pages publiques : barre du haut, contenu, pied de page, barre du bas et panneau « En savoir plus ». */
   function mountPublic(topbar, app, inner) {
+    setRendu3D(null);
     topbar.className = 'topbar' + (inner ? ' is-inner' : '');
     topbar.innerHTML = publicTopbar();
     app.innerHTML = '<section class="view public-view" id="view" tabindex="-1"></section>' + footerHtml() + publicTabbarHtml() + publicSheetHtml();
@@ -613,6 +623,7 @@
     if (token !== navToken) return;
 
     if (priv) {
+      setRendu3D(profile.role);
       /* Téléphone : barre du haut (logo, cloche) et barre du bas fixe ; ordinateur : menu latéral. */
       topbar.className = 'topbar';
       topbar.innerHTML = privateTopbar(profile, unread);

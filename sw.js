@@ -2,7 +2,7 @@
    Objectif : l'application s'ouvre même avec une connexion faible ou coupée.
    Les données (Supabase et autres services externes) ne sont jamais mises en cache : elles restent en ligne. */
 
-const CACHE = 'daraja-app-v53';
+const CACHE = 'daraja-app-v54';
 /* Polices du design (Google Fonts) : copie à part, pour que le texte garde sa forme hors ligne. */
 const FONTS = 'daraja-fonts-v1';
 const SHELL = [
@@ -27,6 +27,7 @@ const SHELL = [
   'js/partner.js',
   'js/feed.js',
   'js/cite.js',
+  'js/fx3d.js',
   'assets/logo-daraja.png',
   'assets/affiche-daraja-plus.webp',
   'assets/icon-192.png',
